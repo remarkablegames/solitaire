@@ -1,24 +1,24 @@
 <p align="center">
-  <img src="public/logo.svg" width="100" alt="Vite React Tailwind Template">
+  <img src="public/logo.svg" width="100" alt="Solitaire">
 </p>
 
 # Solitaire
 
-[![build](https://github.com/remarkablegames/vite-react-tailwind-template/actions/workflows/build.yml/badge.svg)](https://github.com/remarkablegames/vite-react-tailwind-template/actions/workflows/build.yml)
-[![test](https://github.com/remarkablegames/vite-react-tailwind-template/actions/workflows/test.yml/badge.svg)](https://github.com/remarkablegames/vite-react-tailwind-template/actions/workflows/test.yml)
-[![codecov](https://codecov.io/gh/remarkablegames/vite-react-tailwind-template/graph/badge.svg?token=DEr2eVeqdz)](https://codecov.io/gh/remarkablegames/vite-react-tailwind-template)
+[![build](https://github.com/remarkablegames/solitaire/actions/workflows/build.yml/badge.svg)](https://github.com/remarkablegames/solitaire/actions/workflows/build.yml)
+[![test](https://github.com/remarkablegames/solitaire/actions/workflows/test.yml/badge.svg)](https://github.com/remarkablegames/solitaire/actions/workflows/test.yml)
+[![codecov](https://codecov.io/gh/remarkablegames/solitaire/graph/badge.svg?token=DEr2eVeqdz)](https://codecov.io/gh/remarkablegames/solitaire)
 
 ♠️ Unwind with a clean, simple take on Klondike Solitaire. Build your foundations, uncover hidden cards, and see if you can clear the board.
 
 Play in your browser:
 
-- [remarkablegames](https://remarkablegames.org/vite-react-tailwind-template/)
+- [remarkablegames](https://remarkablegames.org/solitaire/)
 
 Or download for desktop:
 
-- [Windows](https://github.com/remarkablegames/vite-react-tailwind-template/releases/latest/download/windows.zip)
-- [macOS](https://github.com/remarkablegames/vite-react-tailwind-template/releases/latest/download/macos.zip)
-- [Linux](https://github.com/remarkablegames/vite-react-tailwind-template/releases/latest/download/linux.zip)
+- [Windows](https://github.com/remarkablegames/solitaire/releases/latest/download/windows.zip)
+- [macOS](https://github.com/remarkablegames/solitaire/releases/latest/download/macos.zip)
+- [Linux](https://github.com/remarkablegames/solitaire/releases/latest/download/linux.zip)
 
 ## Prerequisites
 
@@ -33,8 +33,8 @@ brew install nvm
 Clone the repository:
 
 ```sh
-git clone https://github.com/remarkablegames/vite-react-tailwind-template.git
-cd vite-react-tailwind-template
+git clone https://github.com/remarkablegames/solitaire.git
+cd solitaire
 ```
 
 Install the dependencies:

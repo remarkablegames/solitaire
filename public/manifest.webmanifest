@@ -1,7 +1,7 @@
 {
-  "name": "Vite React Tailwind Template",
-  "short_name": "Vite React Tailwind Template",
-  "description": "Vite React Tailwind Template",
+  "name": "Solitaire",
+  "short_name": "Solitaire",
+  "description": "Solitaire",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
