@@ -8,7 +8,7 @@
 [![test](https://github.com/remarkablegames/solitaire/actions/workflows/test.yml/badge.svg)](https://github.com/remarkablegames/solitaire/actions/workflows/test.yml)
 [![codecov](https://codecov.io/gh/remarkablegames/solitaire/graph/badge.svg?token=DEr2eVeqdz)](https://codecov.io/gh/remarkablegames/solitaire)
 
-♠️ Unwind with a clean, simple take on Klondike Solitaire. Build your foundations, uncover hidden cards, and see if you can clear the board.
+♠️ Play **Klondike Solitaire**: move cards in alternating colors, uncover hidden cards, and build each suit from _Ace_ to _King_ to clear the board.
 
 Play in your browser:
 

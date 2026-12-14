@@ -1,7 +1,7 @@
 {
   "name": "Solitaire",
   "short_name": "Solitaire",
-  "description": "Solitaire",
+  "description": "♠️ Play Klondike Solitaire: move cards in alternating colors, uncover hidden cards, and build each suit from Ace to King to clear the board.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
