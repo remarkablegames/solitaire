@@ -4,8 +4,8 @@
   "description": "♠️ Play Klondike Solitaire: move cards in alternating colors, uncover hidden cards, and build each suit from Ace to King to clear the board.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#064e3b",
+  "theme_color": "#064e3b",
   "orientation": "portrait-primary",
   "icons": [
     {

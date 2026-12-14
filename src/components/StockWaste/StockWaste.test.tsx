@@ -1,0 +1,143 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { Card as CardModel } from 'src/types';
+
+import type { DraggableCardProps } from '../DraggableCard';
+import { StockWaste } from '.';
+
+vi.mock('../DraggableCard', () => ({
+  DraggableCard: ({
+    card,
+    dragging,
+    onClick,
+    selected,
+  }: DraggableCardProps) => (
+    <button
+      aria-label={`draggable ${card.id}`}
+      aria-pressed={selected}
+      className={dragging ? 'dragging' : undefined}
+      onClick={onClick}
+      type="button"
+    />
+  ),
+}));
+
+const stockTop: CardModel = {
+  id: 'clubs-10',
+  suit: 'clubs',
+  rank: 10,
+  faceUp: false,
+};
+
+const wasteCard: CardModel = {
+  id: 'hearts-2',
+  suit: 'hearts',
+  rank: 2,
+  faceUp: true,
+};
+
+function createProps() {
+  return {
+    stock: [stockTop],
+    waste: [wasteCard],
+    drawCount: 3 as const,
+    wasteSelected: false,
+    wasteDragging: false,
+    onStockClick: vi.fn(),
+    onWasteClick: vi.fn(),
+  };
+}
+
+describe('StockWaste', () => {
+  it('draws the configured number of cards from the stock', async () => {
+    const user = userEvent.setup();
+    const props = {
+      ...createProps(),
+      stock: [stockTop, stockTop],
+    };
+    const { rerender } = render(<StockWaste {...props} />);
+
+    const stockButton = screen.getByRole('button', {
+      name: 'Draw 3 cards (2 remaining)',
+    });
+    expect(stockButton).toBeVisible();
+
+    await user.click(stockButton);
+    expect(props.onStockClick).toHaveBeenCalledTimes(1);
+
+    rerender(<StockWaste {...props} drawCount={1} />);
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Draw 1 card (2 remaining)',
+      }),
+    ).toBeVisible();
+  });
+
+  it('recycles the waste pile when the stock is empty', async () => {
+    const user = userEvent.setup();
+    const props = {
+      ...createProps(),
+      stock: [],
+      waste: [wasteCard],
+    };
+    const { rerender } = render(<StockWaste {...props} />);
+
+    const recycleButton = screen.getByRole('button', {
+      name: 'Recycle 1 waste card',
+    });
+    expect(recycleButton).toBeVisible();
+    expect(recycleButton).toBeEnabled();
+
+    await user.click(recycleButton);
+    expect(props.onStockClick).toHaveBeenCalledTimes(1);
+
+    rerender(<StockWaste {...props} waste={[wasteCard, wasteCard]} />);
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Recycle 2 waste cards',
+      }),
+    ).toBeVisible();
+  });
+
+  it('disables the stock when stock and waste are empty', () => {
+    const props = {
+      ...createProps(),
+      stock: [],
+      waste: [],
+    };
+    render(<StockWaste {...props} />);
+
+    const stockButton = screen.getByRole('button', {
+      name: 'Stock and waste are empty',
+    });
+    expect(stockButton).toBeVisible();
+    expect(stockButton).toBeDisabled();
+    expect(
+      screen.queryByRole('button', { name: /draggable/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('renders and interacts with the top waste card', async () => {
+    const user = userEvent.setup();
+    const props = {
+      ...createProps(),
+      waste: [wasteCard, wasteCard],
+      wasteDragging: true,
+      wasteSelected: true,
+    };
+    render(<StockWaste {...props} />);
+
+    const button = screen.getByRole('button', {
+      name: 'draggable hearts-2',
+    });
+    expect(button).toBeVisible();
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(button).toHaveClass('dragging');
+
+    await user.click(button);
+
+    expect(props.onWasteClick).toHaveBeenCalledTimes(1);
+  });
+});

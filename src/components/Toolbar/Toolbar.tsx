@@ -1,0 +1,78 @@
+import type { DrawCount } from 'src/types';
+import { formatTime } from 'src/utils/format';
+
+export interface ToolbarProps {
+  drawCount: DrawCount;
+  elapsedSeconds: number;
+  moves: number;
+  score: number;
+  canUndo: boolean;
+  onNewGame: () => void;
+  onUndo: () => void;
+  onDrawCountChange: (drawCount: DrawCount) => void;
+}
+
+const BUTTON_CLASS =
+  'cursor-pointer rounded-md bg-white/10 px-3 py-2 text-sm font-semibold text-emerald-50 ring-1 ring-white/20 transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white/10';
+
+export function Toolbar({
+  drawCount,
+  elapsedSeconds,
+  moves,
+  score,
+  canUndo,
+  onNewGame,
+  onUndo,
+  onDrawCountChange,
+}: ToolbarProps) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-emerald-950/40 p-2 ring-1 ring-white/10 sm:gap-3 sm:p-3">
+      <button className={BUTTON_CLASS} onClick={onNewGame} type="button">
+        New Game
+      </button>
+      <button
+        className={BUTTON_CLASS}
+        disabled={!canUndo}
+        onClick={onUndo}
+        type="button"
+      >
+        Undo
+      </button>
+
+      <label className="flex items-center gap-2 px-1 text-sm font-medium text-emerald-50">
+        Draw
+        <select
+          className="cursor-pointer rounded-md bg-emerald-950 px-2 py-1.5 text-sm font-semibold text-emerald-50 ring-1 ring-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+          onChange={(event) => {
+            onDrawCountChange(event.target.value === '1' ? 1 : 3);
+          }}
+          value={drawCount}
+        >
+          <option value={1}>1 card</option>
+          <option value={3}>3 cards</option>
+        </select>
+      </label>
+
+      <dl className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <div className="flex items-baseline gap-1.5">
+          <dt className="text-emerald-100/65">Score</dt>
+          <dd className="font-semibold text-emerald-50 tabular-nums">
+            {score}
+          </dd>
+        </div>
+        <div className="flex items-baseline gap-1.5">
+          <dt className="text-emerald-100/65">Time</dt>
+          <dd className="font-semibold text-emerald-50 tabular-nums">
+            {formatTime(elapsedSeconds)}
+          </dd>
+        </div>
+        <div className="flex items-baseline gap-1.5">
+          <dt className="text-emerald-100/65">Moves</dt>
+          <dd className="font-semibold text-emerald-50 tabular-nums">
+            {moves}
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+}

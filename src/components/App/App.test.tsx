@@ -1,32 +1,27 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 
 import { App } from '.';
 
+vi.mock('../Solitaire', () => ({
+  Solitaire: () => <section aria-label="Solitaire game" />,
+}));
+
 describe('App component', () => {
-  it('renders without crashing', () => {
+  it('renders the game heading and instructions', () => {
     render(<App />);
 
     const heading = screen.getByRole('heading', { level: 1 });
     expect(heading).toBeVisible();
+    expect(heading).toHaveTextContent('Solitaire');
 
-    const button = screen.getByRole('button', { name: /count is 0/i });
-    expect(button).toBeVisible();
-
-    const images = screen.getAllByRole('img');
-    expect(images).toHaveLength(3);
-  });
-
-  it('button click increments count', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
-    const button = screen.getByRole('button', { name: /count is 0/i });
-
-    await user.click(button);
-    expect(button).toHaveTextContent('count is 1');
-
-    await user.click(button);
-    expect(button).toHaveTextContent('count is 2');
+    expect(screen.getByText(/Click or drag a card to move it/i)).toBeVisible();
+    expect(
+      screen.getByRole('region', { name: 'Solitaire game' }),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Double-click to send it to its foundation\. Press Escape to cancel\./i,
+      ),
+    ).toBeVisible();
   });
 });

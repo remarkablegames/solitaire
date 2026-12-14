@@ -1,0 +1,149 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { Card as CardModel } from 'src/types';
+
+import type { DraggableCardProps } from '../DraggableCard';
+import { Foundation } from '.';
+
+vi.mock('../DraggableCard', () => ({
+  DraggableCard: ({
+    card,
+    dragging,
+    onClick,
+    selected,
+  }: DraggableCardProps) => (
+    <button
+      aria-label={`draggable ${card.id}`}
+      aria-pressed={selected}
+      className={dragging ? 'dragging' : undefined}
+      onClick={onClick}
+      type="button"
+    />
+  ),
+}));
+
+const aceOfHearts: CardModel = {
+  id: 'hearts-1',
+  suit: 'hearts',
+  rank: 1,
+  faceUp: true,
+};
+
+const twoOfHearts: CardModel = {
+  id: 'hearts-2',
+  suit: 'hearts',
+  rank: 2,
+  faceUp: true,
+};
+
+describe('Foundation', () => {
+  it('shows a disabled empty slot until a selection exists', async () => {
+    const user = userEvent.setup();
+    const onEmptyClick = vi.fn();
+    const dropRef = vi.fn();
+    const props = {
+      suit: 'hearts' as const,
+      cards: [],
+      selected: false,
+      dragging: false,
+      hasSelection: false,
+      isDropTarget: false,
+      isValidTarget: false,
+      dropRef,
+      onCardClick: vi.fn(),
+      onEmptyClick,
+    };
+    const { rerender } = render(<Foundation {...props} />);
+
+    const group = screen.getByRole('group', {
+      name: 'Hearts foundation',
+    });
+    expect(group).toBeVisible();
+    expect(dropRef).toHaveBeenCalledWith(group);
+
+    const emptyButton = screen.getByRole('button', {
+      name: 'Empty Hearts foundation',
+    });
+    expect(emptyButton).toBeVisible();
+    expect(emptyButton).toBeDisabled();
+
+    await user.click(emptyButton);
+    expect(onEmptyClick).not.toHaveBeenCalled();
+
+    rerender(<Foundation {...props} hasSelection />);
+
+    const enabledButton = screen.getByRole('button', {
+      name: 'Empty Hearts foundation',
+    });
+    expect(enabledButton).toBeEnabled();
+
+    await user.click(enabledButton);
+    expect(onEmptyClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows and interacts with the top card', async () => {
+    const user = userEvent.setup();
+    const onCardClick = vi.fn();
+    render(
+      <Foundation
+        cards={[aceOfHearts, twoOfHearts]}
+        dragging
+        dropRef={vi.fn()}
+        hasSelection={false}
+        isDropTarget={false}
+        isValidTarget={false}
+        onCardClick={onCardClick}
+        onEmptyClick={vi.fn()}
+        selected
+        suit="hearts"
+      />,
+    );
+
+    expect(
+      screen.queryByRole('button', { name: 'draggable hearts-1' }),
+    ).not.toBeInTheDocument();
+
+    const topCard = screen.getByRole('button', {
+      name: 'draggable hearts-2',
+    });
+    expect(topCard).toBeVisible();
+    expect(topCard).toHaveAttribute('aria-pressed', 'true');
+    expect(topCard).toHaveClass('dragging');
+
+    await user.click(topCard);
+
+    expect(onCardClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('highlights drop targets and valid destinations', () => {
+    const props = {
+      suit: 'hearts' as const,
+      cards: [],
+      selected: false,
+      dragging: false,
+      hasSelection: false,
+      isDropTarget: false,
+      isValidTarget: false,
+      dropRef: vi.fn(),
+      onCardClick: vi.fn(),
+      onEmptyClick: vi.fn(),
+    };
+    const { rerender } = render(<Foundation {...props} />);
+    const group = screen.getByRole('group', {
+      name: 'Hearts foundation',
+    });
+
+    expect(group).not.toHaveClass('ring-2');
+    expect(group).not.toHaveClass('ring-1');
+
+    rerender(<Foundation {...props} isValidTarget />);
+    expect(
+      screen.getByRole('group', { name: 'Hearts foundation' }),
+    ).toHaveClass('ring-1');
+
+    rerender(<Foundation {...props} isDropTarget isValidTarget />);
+    expect(
+      screen.getByRole('group', { name: 'Hearts foundation' }),
+    ).toHaveClass('ring-2');
+  });
+});

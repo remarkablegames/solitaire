@@ -20,6 +20,22 @@ Or download for desktop:
 - [macOS](https://github.com/remarkablegames/solitaire/releases/latest/download/macos.zip)
 - [Linux](https://github.com/remarkablegames/solitaire/releases/latest/download/linux.zip)
 
+## How to Play
+
+- **Move cards**: click or tap a card to select it, then click or tap a destination pile. You can also drag and drop cards, or drag a face-up run from the tableau.
+- **Quick foundation move**: double-click a card to send it to its foundation automatically.
+- **Cancel**: press <kbd>Escape</kbd> or click the selected card again to clear your selection.
+- **Draw pile**: use the stock to draw cards; recycle the waste when the stock is empty. Choose draw 1 or draw 3 in the toolbar.
+
+## Features
+
+- **Card game**: classic 7-column Klondike deal with stock/waste, 4 foundations, draw 1/3 toggle (default 3).
+- **Controls**: click/tap select-then-destination, double-click to foundation, and <kbd>Escape</kbd> to cancel selection.
+- **Undo, score, and timer**: undo any move, track your score and moves, and start a new game at any time.
+- **Saved progress**: your current game is saved in local storage, and lifetime statistics (wins, best time, fewest moves) are kept across games. Undoing a winning move also rolls back the win.
+- **Responsive**: supports touch dragging via long-press and includes dark-mode styling.
+- **Accessibility**: accessible buttons, live announcements, focus styles, and an inert background while a dialog is open.
+
 ## Prerequisites
 
 [nvm](https://github.com/nvm-sh/nvm#installing-and-updating):

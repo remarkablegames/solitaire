@@ -1,0 +1,100 @@
+import type { Card as CardModel, DragData, Selection } from 'src/types';
+
+import { Card } from '../Card';
+import { DraggableCard } from '../DraggableCard';
+
+export interface TableauProps {
+  cards: CardModel[];
+  columnIndex: number;
+  selection: Selection | null;
+  dragSource: DragData | null;
+  hasSelection: boolean;
+  isDropTarget: boolean;
+  isValidTarget: boolean;
+  dropRef: (element: Element | null) => void;
+  onCardClick: (cardIndex: number) => void;
+  onCardDoubleClick: (cardIndex: number) => void;
+  onEmptyClick: () => void;
+}
+
+export function Tableau({
+  cards,
+  columnIndex,
+  selection,
+  dragSource,
+  hasSelection,
+  isDropTarget,
+  isValidTarget,
+  dropRef,
+  onCardClick,
+  onCardDoubleClick,
+  onEmptyClick,
+}: TableauProps) {
+  const highlight = isDropTarget
+    ? 'ring-2 ring-amber-300 ring-offset-2 ring-offset-emerald-950'
+    : isValidTarget
+      ? 'ring-1 ring-amber-300/50'
+      : '';
+
+  const draggedFromColumn =
+    dragSource?.source.kind === 'tableau' &&
+    dragSource.source.index === columnIndex
+      ? dragSource.cardIndex
+      : null;
+
+  return (
+    <div
+      aria-label={`Tableau column ${String(columnIndex + 1)}`}
+      className={`rounded-md ${highlight}`}
+      ref={dropRef}
+      role="group"
+    >
+      {cards.length === 0 ? (
+        <button
+          aria-label={`Empty tableau column ${String(columnIndex + 1)}`}
+          className="relative grid aspect-[5/7] w-full cursor-pointer place-items-center rounded-md border-2 border-dashed border-emerald-100/25 bg-emerald-950/20 text-2xl text-emerald-100/30 transition-colors hover:border-emerald-100/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:cursor-default disabled:hover:border-emerald-100/25"
+          disabled={!hasSelection}
+          onClick={onEmptyClick}
+          type="button"
+        >
+          <span aria-hidden="true">K</span>
+        </button>
+      ) : (
+        cards.map((card, cardIndex) => {
+          const style =
+            cardIndex === 0
+              ? undefined
+              : { marginTop: card.faceUp ? '-105%' : '-120%' };
+          const selected =
+            selection?.source.kind === 'tableau' &&
+            selection.source.index === columnIndex &&
+            selection.cardIndex === cardIndex;
+          const dragging =
+            draggedFromColumn !== null && cardIndex >= draggedFromColumn;
+
+          if (!card.faceUp) {
+            return <Card card={card} key={card.id} style={style} />;
+          }
+
+          return (
+            <DraggableCard
+              card={card}
+              cardIndex={cardIndex}
+              dragging={dragging}
+              key={card.id}
+              onClick={() => {
+                onCardClick(cardIndex);
+              }}
+              onDoubleClick={() => {
+                onCardDoubleClick(cardIndex);
+              }}
+              selected={selected}
+              source={{ kind: 'tableau', index: columnIndex }}
+              style={style}
+            />
+          );
+        })
+      )}
+    </div>
+  );
+}
