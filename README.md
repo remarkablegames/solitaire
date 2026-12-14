@@ -2,13 +2,13 @@
   <img src="public/logo.svg" width="100" alt="Vite React Tailwind Template">
 </p>
 
-# Vite React Tailwind Template
+# Solitaire
 
 [![build](https://github.com/remarkablegames/vite-react-tailwind-template/actions/workflows/build.yml/badge.svg)](https://github.com/remarkablegames/vite-react-tailwind-template/actions/workflows/build.yml)
 [![test](https://github.com/remarkablegames/vite-react-tailwind-template/actions/workflows/test.yml/badge.svg)](https://github.com/remarkablegames/vite-react-tailwind-template/actions/workflows/test.yml)
 [![codecov](https://codecov.io/gh/remarkablegames/vite-react-tailwind-template/graph/badge.svg?token=DEr2eVeqdz)](https://codecov.io/gh/remarkablegames/vite-react-tailwind-template)
 
-⚡ Vite React Tailwind Template
+♠️ Unwind with a clean, simple take on Klondike Solitaire. Build your foundations, uncover hidden cards, and see if you can clear the board.
 
 Play in your browser:
 
