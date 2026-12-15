@@ -1,5 +1,5 @@
 import type { DrawCount } from 'src/types';
-import { formatTime } from 'src/utils/format';
+import { formatTime } from 'src/utils';
 
 export interface ToolbarProps {
   drawCount: DrawCount;

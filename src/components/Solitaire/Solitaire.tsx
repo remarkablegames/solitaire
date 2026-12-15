@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSolitaire } from 'src/hooks/useSolitaire';
+import { useSolitaire } from 'src/hooks';
 import type {
   Card,
   Destination,
@@ -8,13 +8,14 @@ import type {
   PlayablePileRef,
   Selection,
 } from 'src/types';
-import { getCardName, SUIT_NAMES } from 'src/utils/deck';
-import { formatTime } from 'src/utils/format';
 import {
   canMove,
+  formatTime,
+  getCardName,
   getFoundationMove,
   getPickUpCards,
-} from 'src/utils/solitaire';
+  SUIT_NAMES,
+} from 'src/utils';
 
 import { Board } from '../Board';
 import { Toolbar } from '../Toolbar';

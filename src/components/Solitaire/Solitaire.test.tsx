@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { SolitaireController } from 'src/hooks/useSolitaire';
+import type { SolitaireController } from 'src/hooks';
 import type {
   Card as CardModel,
   FoundationPile,

@@ -10,7 +10,7 @@ import type {
   PlayablePileRef,
   Suit,
 } from 'src/types';
-import { createGame, gameReducer } from 'src/utils/solitaire';
+import { createGame, gameReducer } from 'src/utils';
 
 import { useElapsedSeconds } from './useElapsedSeconds';
 

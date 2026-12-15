@@ -1,5 +1,5 @@
 import type { LifetimeStats } from 'src/types';
-import { formatTime } from 'src/utils/format';
+import { formatTime } from 'src/utils';
 
 export interface WinDialogProps {
   elapsedSeconds: number;

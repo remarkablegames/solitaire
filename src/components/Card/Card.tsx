@@ -4,7 +4,7 @@ import {
   getRankDisplay,
   isRedSuit,
   SUIT_SYMBOLS,
-} from 'src/utils/deck';
+} from 'src/utils';
 
 export interface CardProps {
   card: CardModel;

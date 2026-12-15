@@ -6,7 +6,7 @@ import type {
   GameState,
   Suit,
 } from 'src/types';
-import { createGame } from 'src/utils/solitaire';
+import { createGame } from 'src/utils';
 
 import { loadGame, saveGame, STORAGE_KEY, useSolitaire } from './useSolitaire';
 

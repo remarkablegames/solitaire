@@ -13,8 +13,7 @@ import type {
   PlayablePileRef,
   Selection,
 } from 'src/types';
-import { createBoardDndHandlers } from 'src/utils/boardDnd';
-import { canMove, getPickUpCards } from 'src/utils/solitaire';
+import { canMove, createBoardDndHandlers, getPickUpCards } from 'src/utils';
 
 import { Card } from '../Card';
 import { Foundation } from '../Foundation';
