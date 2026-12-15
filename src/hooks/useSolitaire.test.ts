@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import type {
   Card as CardModel,
+  FoundationPile,
   Foundations,
   GameState,
   Suit,
@@ -18,13 +19,12 @@ function card(suit: Suit, rank: number, faceUp = true): CardModel {
   };
 }
 
+function pile(suit: Suit | null, cards: CardModel[] = []): FoundationPile {
+  return { suit, cards };
+}
+
 function emptyFoundations(): Foundations {
-  return {
-    clubs: [],
-    diamonds: [],
-    hearts: [],
-    spades: [],
-  };
+  return [pile(null), pile(null), pile(null), pile(null)];
 }
 
 function storedGame(state: GameState): string {
@@ -169,13 +169,34 @@ describe('game persistence', () => {
       patch: (state) => withState(state, { foundations: null }),
     },
     {
-      label: 'foundations missing a suit',
+      label: 'a foundation list without four slots',
+      patch: (state) => withState(state, { foundations: [] }),
+    },
+    {
+      label: 'a non-object foundation slot',
       patch: (state) =>
         withState(state, {
-          foundations: {
-            ...emptyFoundations(),
-            clubs: 'nope',
-          },
+          foundations: [null, ...emptyFoundations().slice(0, 3)],
+        }),
+    },
+    {
+      label: 'an invalid foundation suit',
+      patch: (state) =>
+        withState(state, {
+          foundations: [
+            { suit: 'joker', cards: [] },
+            ...emptyFoundations().slice(0, 3),
+          ],
+        }),
+    },
+    {
+      label: 'foundation cards that are not an array',
+      patch: (state) =>
+        withState(state, {
+          foundations: [
+            { suit: null, cards: 'nope' },
+            ...emptyFoundations().slice(0, 3),
+          ],
         }),
     },
     {
@@ -238,6 +259,38 @@ describe('game persistence', () => {
     {
       label: 'a non-array history',
       patch: (state) => withState(state, { history: 'nope' }),
+    },
+    {
+      label: 'a history entry that is not a snapshot',
+      patch: (state) => withState(state, { history: [null] }),
+    },
+    {
+      label: 'a history entry without snapshot fields',
+      patch: (state) => withState(state, { history: [{}] }),
+    },
+    {
+      label: 'a history entry with invalid foundations',
+      patch: (state) =>
+        withState(state, {
+          history: [
+            {
+              stock: [],
+              waste: [],
+              foundations: null,
+              tableau: [[], [], [], [], [], [], []],
+              score: 0,
+              moves: 0,
+              status: 'playing',
+              startedAt: null,
+              finishedAt: null,
+              stats: {
+                gamesWon: 0,
+                bestTimeSeconds: null,
+                fewestMoves: null,
+              },
+            },
+          ],
+        }),
     },
   ])('rejects stored state with $label', ({ patch }) => {
     const validState = createGame(3);
@@ -313,20 +366,20 @@ describe('useSolitaire', () => {
     act(() => {
       result.current.move({ kind: 'tableau', index: 0 }, 0, {
         kind: 'foundation',
-        suit: 'spades',
+        index: 0,
       });
     });
 
-    expect(result.current.state.foundations.spades).toEqual([
-      card('spades', 1),
-    ]);
+    expect(result.current.state.foundations[0]).toEqual(
+      pile('spades', [card('spades', 1)]),
+    );
     expect(result.current.state.moves).toBe(2);
 
     act(() => {
       result.current.undo();
     });
 
-    expect(result.current.state.foundations.spades).toEqual([]);
+    expect(result.current.state.foundations[0]).toEqual(pile(null));
     expect(result.current.state.moves).toBe(1);
 
     act(() => {

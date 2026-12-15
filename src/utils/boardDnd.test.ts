@@ -85,7 +85,7 @@ describe('createBoardDndHandlers', () => {
     const onDrop = vi.fn();
     const { handleDragEnd } = createBoardDndHandlers(vi.fn(), onDrop);
     const drag: DragData = {
-      source: { kind: 'foundation', suit: 'hearts' },
+      source: { kind: 'foundation', index: 1 },
       cardIndex: 2,
     };
     const destination: Destination = { kind: 'tableau', index: 4 };

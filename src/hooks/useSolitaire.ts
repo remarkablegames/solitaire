@@ -2,12 +2,14 @@ import { useEffect, useReducer } from 'react';
 import type {
   Destination,
   DrawCount,
+  FoundationPile,
   Foundations,
+  GameSnapshot,
   GameState,
   LifetimeStats,
   PlayablePileRef,
+  Suit,
 } from 'src/types';
-import { SUITS } from 'src/utils/deck';
 import { createGame, gameReducer } from 'src/utils/solitaire';
 
 import { useElapsedSeconds } from './useElapsedSeconds';
@@ -40,12 +42,27 @@ function isNullableNumber(value: unknown): value is number | null {
   return value === null || typeof value === 'number';
 }
 
-function isFoundations(value: unknown): value is Foundations {
-  if (!isRecord(value)) {
-    return false;
-  }
+function isSuit(value: unknown): value is Suit {
+  return (
+    value === 'clubs' ||
+    value === 'diamonds' ||
+    value === 'hearts' ||
+    value === 'spades'
+  );
+}
 
-  return SUITS.every((suit) => Array.isArray(value[suit]));
+function isFoundationPile(value: unknown): value is FoundationPile {
+  return (
+    isRecord(value) &&
+    (value.suit === null || isSuit(value.suit)) &&
+    Array.isArray(value.cards)
+  );
+}
+
+function isFoundations(value: unknown): value is Foundations {
+  return (
+    Array.isArray(value) && value.length === 4 && value.every(isFoundationPile)
+  );
 }
 
 function isStats(value: unknown): value is LifetimeStats {
@@ -60,28 +77,45 @@ function isStats(value: unknown): value is LifetimeStats {
   );
 }
 
-function isStoredGame(value: unknown): value is StoredGame {
-  if (!isRecord(value) || value.version !== 1 || !isRecord(value.state)) {
-    return false;
-  }
-
-  const state = value.state;
-
+function isSnapshotBase(value: Record<string, unknown>): boolean {
   return (
-    (state.drawCount === 1 || state.drawCount === 3) &&
-    Array.isArray(state.stock) &&
-    Array.isArray(state.waste) &&
-    Array.isArray(state.tableau) &&
-    state.tableau.length === 7 &&
-    isFoundations(state.foundations) &&
-    typeof state.score === 'number' &&
-    typeof state.moves === 'number' &&
-    (state.status === 'playing' || state.status === 'won') &&
-    isNullableNumber(state.startedAt) &&
-    isNullableNumber(state.finishedAt) &&
-    isStats(state.stats) &&
-    Array.isArray(state.history)
+    Array.isArray(value.stock) &&
+    Array.isArray(value.waste) &&
+    Array.isArray(value.tableau) &&
+    value.tableau.length === 7 &&
+    typeof value.score === 'number' &&
+    typeof value.moves === 'number' &&
+    (value.status === 'playing' || value.status === 'won') &&
+    isNullableNumber(value.startedAt) &&
+    isNullableNumber(value.finishedAt) &&
+    isStats(value.stats)
   );
+}
+
+function isStateBase(value: Record<string, unknown>): boolean {
+  return (
+    (value.drawCount === 1 || value.drawCount === 3) && isSnapshotBase(value)
+  );
+}
+
+function isSnapshot(value: unknown): value is GameSnapshot {
+  return (
+    isRecord(value) && isSnapshotBase(value) && isFoundations(value.foundations)
+  );
+}
+
+function isGameState(value: unknown): value is GameState {
+  return (
+    isRecord(value) &&
+    isStateBase(value) &&
+    isFoundations(value.foundations) &&
+    Array.isArray(value.history) &&
+    value.history.every(isSnapshot)
+  );
+}
+
+function isStoredGame(value: unknown): value is StoredGame {
+  return isRecord(value) && value.version === 1 && isGameState(value.state);
 }
 
 export function loadGame(): GameState {
@@ -93,7 +127,12 @@ export function loadGame(): GameState {
     }
 
     const parsed: unknown = JSON.parse(stored);
-    return isStoredGame(parsed) ? parsed.state : createGame();
+
+    if (isStoredGame(parsed)) {
+      return parsed.state;
+    }
+
+    return createGame();
   } catch {
     return createGame();
   }

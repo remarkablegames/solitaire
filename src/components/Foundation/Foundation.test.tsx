@@ -42,6 +42,7 @@ describe('Foundation', () => {
     const onEmptyClick = vi.fn();
     const dropRef = vi.fn();
     const props = {
+      index: 0,
       suit: 'hearts' as const,
       cards: [],
       selected: false,
@@ -90,6 +91,7 @@ describe('Foundation', () => {
         dragging
         dropRef={vi.fn()}
         hasSelection={false}
+        index={1}
         isDropTarget={false}
         isValidTarget={false}
         onCardClick={onCardClick}
@@ -115,8 +117,45 @@ describe('Foundation', () => {
     expect(onCardClick).toHaveBeenCalledTimes(1);
   });
 
+  it('labels an unassigned slot and lets an ace claim it', async () => {
+    const user = userEvent.setup();
+    const onEmptyClick = vi.fn();
+    const props = {
+      cards: [],
+      dragging: false,
+      dropRef: vi.fn(),
+      hasSelection: false,
+      index: 2,
+      isDropTarget: false,
+      isValidTarget: false,
+      onCardClick: vi.fn(),
+      onEmptyClick,
+      selected: false,
+      suit: null,
+    };
+    const { rerender } = render(<Foundation {...props} />);
+
+    expect(
+      screen.getByRole('group', { name: 'Foundation slot 3' }),
+    ).toBeVisible();
+
+    const emptyButton = screen.getByRole('button', {
+      name: 'Empty foundation slot 3',
+    });
+    expect(emptyButton).toBeDisabled();
+    expect(emptyButton).toHaveTextContent('A');
+
+    rerender(<Foundation {...props} hasSelection />);
+
+    await user.click(
+      screen.getByRole('button', { name: 'Empty foundation slot 3' }),
+    );
+    expect(onEmptyClick).toHaveBeenCalledTimes(1);
+  });
+
   it('highlights drop targets and valid destinations', () => {
     const props = {
+      index: 2,
       suit: 'hearts' as const,
       cards: [],
       selected: false,

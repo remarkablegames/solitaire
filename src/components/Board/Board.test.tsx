@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type {
   Card as CardModel,
   DragData,
+  FoundationPile,
   Foundations,
   GameState,
   Suit,
@@ -45,13 +46,12 @@ function card(suit: Suit, rank: number, faceUp = true): CardModel {
   };
 }
 
+function pile(suit: Suit | null, cards: CardModel[] = []): FoundationPile {
+  return { suit, cards };
+}
+
 function emptyFoundations(): Foundations {
-  return {
-    clubs: [],
-    diamonds: [],
-    hearts: [],
-    spades: [],
-  };
+  return [pile(null), pile(null), pile(null), pile(null)];
 }
 
 function makeState(overrides: Partial<GameState> = {}): GameState {
@@ -92,10 +92,12 @@ function makeProps(state: GameState): BoardProps {
 function makeDragState(): GameState {
   return makeState({
     waste: [card('clubs', 2)],
-    foundations: {
-      ...emptyFoundations(),
-      spades: [card('spades', 1), card('spades', 2)],
-    },
+    foundations: [
+      pile('spades', [card('spades', 1), card('spades', 2)]),
+      pile('clubs'),
+      pile(null),
+      pile(null),
+    ],
     tableau: [
       [card('spades', 10)],
       [card('diamonds', 9), card('clubs', 8)],
@@ -119,10 +121,12 @@ describe('Board', () => {
     const state = makeState({
       stock: [card('clubs', 6, false), card('clubs', 7, false)],
       waste: [card('hearts', 2)],
-      foundations: {
-        ...emptyFoundations(),
-        spades: [card('spades', 1)],
-      },
+      foundations: [
+        pile('spades', [card('spades', 1)]),
+        pile(null),
+        pile(null),
+        pile(null),
+      ],
       tableau: [
         [card('diamonds', 5, false), card('spades', 6)],
         [],
@@ -156,7 +160,7 @@ describe('Board', () => {
 
     await user.click(screen.getByRole('button', { name: 'Ace of spades' }));
     expect(props.onCardClick).toHaveBeenCalledWith(
-      { kind: 'foundation', suit: 'spades' },
+      { kind: 'foundation', index: 0 },
       0,
     );
 
@@ -177,6 +181,7 @@ describe('Board', () => {
     const user = userEvent.setup();
     const state = makeState({
       waste: [card('hearts', 2), card('hearts', 3)],
+      foundations: [pile('clubs'), pile(null), pile(null), pile(null)],
     });
     const props: BoardProps = {
       ...makeProps(state),
@@ -228,24 +233,35 @@ describe('Board', () => {
     );
     expect(props.onEmptyPileClick).toHaveBeenCalledWith({
       kind: 'foundation',
-      suit: 'clubs',
+      index: 0,
+    });
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Empty foundation slot 2',
+      }),
+    );
+    expect(props.onEmptyPileClick).toHaveBeenCalledWith({
+      kind: 'foundation',
+      index: 1,
     });
   });
 
   it('marks a selected foundation top card', () => {
     const state = makeState({
-      foundations: {
-        ...emptyFoundations(),
-        spades: [card('spades', 1), card('spades', 2)],
-        hearts: [card('hearts', 1)],
-      },
+      foundations: [
+        pile('spades', [card('spades', 1), card('spades', 2)]),
+        pile('hearts', [card('hearts', 1)]),
+        pile(null),
+        pile(null),
+      ],
     });
     const props = makeProps(state);
     const { rerender } = render(
       <Board
         {...props}
         selection={{
-          source: { kind: 'foundation', suit: 'spades' },
+          source: { kind: 'foundation', index: 0 },
           cardIndex: 0,
         }}
       />,
@@ -262,7 +278,7 @@ describe('Board', () => {
       <Board
         {...props}
         selection={{
-          source: { kind: 'foundation', suit: 'spades' },
+          source: { kind: 'foundation', index: 0 },
           cardIndex: 1,
         }}
       />,
@@ -280,7 +296,7 @@ describe('Board', () => {
       <Board
         {...props}
         selection={{
-          source: { kind: 'foundation', suit: 'hearts' },
+          source: { kind: 'foundation', index: 1 },
           cardIndex: 0,
         }}
       />,
@@ -293,7 +309,7 @@ describe('Board', () => {
 
   it('highlights valid tableau destinations while dragging a foundation card', () => {
     dndState.source = {
-      source: { kind: 'foundation', suit: 'spades' },
+      source: { kind: 'foundation', index: 0 },
       cardIndex: 1,
     };
     const props = makeProps(makeDragState());
@@ -312,7 +328,7 @@ describe('Board', () => {
       screen.getByRole('group', { name: 'Spades foundation' }),
     ).not.toHaveClass('ring-1');
     expect(
-      screen.getByRole('group', { name: 'Hearts foundation' }),
+      screen.getByRole('group', { name: 'Foundation slot 3' }),
     ).not.toHaveClass('ring-1');
 
     const previews = container.querySelectorAll('.shadow-2xl');
@@ -380,7 +396,7 @@ describe('Board', () => {
       'ring-2',
     );
 
-    dndState.dropTargetId = 'foundation-clubs';
+    dndState.dropTargetId = 'foundation-1';
     rerender(<Board {...props} />);
 
     expect(screen.getByRole('group', { name: 'Clubs foundation' })).toHaveClass(

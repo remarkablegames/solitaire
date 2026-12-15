@@ -1,5 +1,6 @@
 import type {
   Card,
+  FoundationPile,
   Foundations,
   GameState,
   LifetimeStats,
@@ -30,13 +31,12 @@ function card(suit: Suit, rank: number, faceUp = true): Card {
   };
 }
 
+function pile(suit: Suit | null, cards: Card[] = []): FoundationPile {
+  return { suit, cards };
+}
+
 function emptyFoundations(): Foundations {
-  return {
-    clubs: [],
-    diamonds: [],
-    hearts: [],
-    spades: [],
-  };
+  return [pile(null), pile(null), pile(null), pile(null)];
 }
 
 function createTestState(overrides: Partial<GameState> = {}): GameState {
@@ -70,12 +70,12 @@ function nearWinState(
   startedAt: number | null = 1000,
 ): GameState {
   return createTestState({
-    foundations: {
-      clubs: fullSuit('clubs'),
-      diamonds: fullSuit('diamonds'),
-      hearts: fullSuit('hearts'),
-      spades: fullSuit('spades').slice(0, 12),
-    },
+    foundations: [
+      pile('clubs', fullSuit('clubs')),
+      pile('diamonds', fullSuit('diamonds')),
+      pile('hearts', fullSuit('hearts')),
+      pile('spades', fullSuit('spades').slice(0, 12)),
+    ],
     tableau: [[card('spades', 13)], [], [], [], [], [], []],
     moves: 20,
     startedAt,
@@ -119,10 +119,12 @@ describe('stacking rules', () => {
 describe('getPickUpCards', () => {
   const state = createTestState({
     waste: [card('hearts', 2), card('hearts', 3)],
-    foundations: {
-      ...emptyFoundations(),
-      hearts: [card('hearts', 1)],
-    },
+    foundations: [
+      pile('hearts', [card('hearts', 1)]),
+      pile(null),
+      pile(null),
+      pile(null),
+    ],
     tableau: [
       [card('clubs', 9, false), card('spades', 5), card('hearts', 4)],
       ...Array.from({ length: 6 }, () => []),
@@ -141,15 +143,18 @@ describe('getPickUpCards', () => {
   });
 
   it('picks only the top foundation card', () => {
-    expect(
-      getPickUpCards(state, { kind: 'foundation', suit: 'hearts' }, 0),
-    ).toEqual([card('hearts', 1)]);
-    expect(
-      getPickUpCards(state, { kind: 'foundation', suit: 'hearts' }, 1),
-    ).toEqual([]);
-    expect(
-      getPickUpCards(state, { kind: 'foundation', suit: 'clubs' }, -1),
-    ).toEqual([]);
+    expect(getPickUpCards(state, { kind: 'foundation', index: 0 }, 0)).toEqual([
+      card('hearts', 1),
+    ]);
+    expect(getPickUpCards(state, { kind: 'foundation', index: 0 }, 1)).toEqual(
+      [],
+    );
+    expect(getPickUpCards(state, { kind: 'foundation', index: 1 }, -1)).toEqual(
+      [],
+    );
+    expect(getPickUpCards(state, { kind: 'foundation', index: 9 }, 0)).toEqual(
+      [],
+    );
   });
 
   it('picks a face-up run and rejects face-down or missing cards', () => {
@@ -169,11 +174,12 @@ describe('getPickUpCards', () => {
 describe('canMove', () => {
   const state = createTestState({
     waste: [card('clubs', 2), card('hearts', 2)],
-    foundations: {
-      ...emptyFoundations(),
-      hearts: [card('hearts', 1)],
-      spades: [card('spades', 1), card('spades', 2)],
-    },
+    foundations: [
+      pile('hearts', [card('hearts', 1)]),
+      pile('spades', [card('spades', 1), card('spades', 2)]),
+      pile(null),
+      pile(null),
+    ],
     tableau: [
       [card('hearts', 8)],
       [card('diamonds', 4, false), card('spades', 7), card('hearts', 6)],
@@ -240,38 +246,117 @@ describe('canMove', () => {
     expect(
       canMove(state, { kind: 'waste' }, 1, {
         kind: 'foundation',
-        suit: 'hearts',
+        index: 0,
       }),
     ).toBe(true);
     expect(
       canMove(state, { kind: 'waste' }, 1, {
         kind: 'foundation',
-        suit: 'diamonds',
+        index: 1,
       }),
     ).toBe(false);
     expect(
       canMove(state, { kind: 'tableau', index: 1 }, 1, {
         kind: 'foundation',
-        suit: 'spades',
+        index: 1,
       }),
     ).toBe(false);
     expect(
-      canMove(state, { kind: 'foundation', suit: 'spades' }, 1, {
+      canMove(state, { kind: 'foundation', index: 1 }, 1, {
         kind: 'foundation',
-        suit: 'spades',
+        index: 1,
       }),
     ).toBe(false);
     expect(
-      canMove(state, { kind: 'foundation', suit: 'spades' }, -1, {
+      canMove(state, { kind: 'foundation', index: 1 }, -1, {
         kind: 'foundation',
-        suit: 'spades',
+        index: 1,
+      }),
+    ).toBe(false);
+  });
+
+  it('lets aces claim unassigned slots and blocks duplicate suits', () => {
+    const unassigned = createTestState({
+      waste: [card('diamonds', 1)],
+    });
+    expect(
+      canMove(unassigned, { kind: 'waste' }, 0, {
+        kind: 'foundation',
+        index: 2,
+      }),
+    ).toBe(true);
+    expect(
+      canMove(unassigned, { kind: 'waste' }, 0, {
+        kind: 'foundation',
+        index: 9,
+      }),
+    ).toBe(false);
+
+    const nonAce = createTestState({
+      waste: [card('diamonds', 2)],
+    });
+    expect(
+      canMove(nonAce, { kind: 'waste' }, 0, {
+        kind: 'foundation',
+        index: 0,
+      }),
+    ).toBe(false);
+
+    const duplicate = createTestState({
+      waste: [card('hearts', 1)],
+      foundations: [pile('hearts'), pile(null), pile(null), pile(null)],
+    });
+    expect(
+      canMove(duplicate, { kind: 'waste' }, 0, {
+        kind: 'foundation',
+        index: 0,
+      }),
+    ).toBe(true);
+    expect(
+      canMove(duplicate, { kind: 'waste' }, 0, {
+        kind: 'foundation',
+        index: 1,
+      }),
+    ).toBe(false);
+  });
+
+  it('builds assigned foundations by suit and rank', () => {
+    const build = createTestState({
+      waste: [card('spades', 3)],
+      foundations: [
+        pile('spades', [card('spades', 1), card('spades', 2)]),
+        pile(null),
+        pile(null),
+        pile(null),
+      ],
+    });
+    expect(
+      canMove(build, { kind: 'waste' }, 0, {
+        kind: 'foundation',
+        index: 0,
+      }),
+    ).toBe(true);
+
+    const wrongSuit = createTestState({
+      waste: [card('hearts', 3)],
+      foundations: [
+        pile('spades', [card('spades', 1), card('spades', 2)]),
+        pile(null),
+        pile(null),
+        pile(null),
+      ],
+    });
+    expect(
+      canMove(wrongSuit, { kind: 'waste' }, 0, {
+        kind: 'foundation',
+        index: 0,
       }),
     ).toBe(false);
   });
 
   it('moves foundation cards back to the tableau', () => {
     expect(
-      canMove(state, { kind: 'foundation', suit: 'spades' }, 1, {
+      canMove(state, { kind: 'foundation', index: 1 }, 1, {
         kind: 'tableau',
         index: 6,
       }),
@@ -285,10 +370,12 @@ describe('canMove', () => {
 describe('getFoundationMove', () => {
   const state = createTestState({
     waste: [card('hearts', 1), card('spades', 2)],
-    foundations: {
-      ...emptyFoundations(),
-      spades: [card('spades', 1)],
-    },
+    foundations: [
+      pile(null),
+      pile('spades', [card('spades', 1)]),
+      pile(null),
+      pile(null),
+    ],
     tableau: [
       [card('spades', 4), card('spades', 3)],
       ...Array.from({ length: 6 }, () => []),
@@ -298,9 +385,41 @@ describe('getFoundationMove', () => {
   it('finds a foundation destination for a single playable card', () => {
     expect(getFoundationMove(state, { kind: 'waste' }, 1)).toEqual({
       kind: 'foundation',
-      suit: 'spades',
+      index: 1,
     });
     expect(getFoundationMove(state, { kind: 'waste' }, 0)).toBeNull();
+  });
+
+  it('assigns an unassigned ace to the first available slot', () => {
+    const unassigned = createTestState({
+      waste: [card('hearts', 1)],
+      foundations: [pile('spades'), pile(null), pile(null), pile(null)],
+    });
+
+    expect(getFoundationMove(unassigned, { kind: 'waste' }, 0)).toEqual({
+      kind: 'foundation',
+      index: 1,
+    });
+  });
+
+  it('rejects cards that cannot claim or build on a foundation', () => {
+    const unassignedNonAce = createTestState({
+      waste: [card('hearts', 2)],
+    });
+    expect(
+      getFoundationMove(unassignedNonAce, { kind: 'waste' }, 0),
+    ).toBeNull();
+
+    const noOpenSlot = createTestState({
+      waste: [card('hearts', 1)],
+      foundations: [
+        pile('clubs'),
+        pile('diamonds'),
+        pile('spades'),
+        pile('spades'),
+      ],
+    });
+    expect(getFoundationMove(noOpenSlot, { kind: 'waste' }, 0)).toBeNull();
   });
 
   it('rejects runs, foundation sources, and missing cards', () => {
@@ -308,7 +427,7 @@ describe('getFoundationMove', () => {
       getFoundationMove(state, { kind: 'tableau', index: 0 }, 0),
     ).toBeNull();
     expect(
-      getFoundationMove(state, { kind: 'foundation', suit: 'spades' }, 0),
+      getFoundationMove(state, { kind: 'foundation', index: 1 }, 0),
     ).toBeNull();
     expect(
       getFoundationMove(state, { kind: 'tableau', index: 0 }, 2),
@@ -373,20 +492,20 @@ describe('isWon', () => {
 
     expect(isWon(foundations)).toBe(false);
     expect(
-      isWon({
-        clubs: fullSuit('clubs'),
-        diamonds: fullSuit('diamonds'),
-        hearts: fullSuit('hearts'),
-        spades: fullSuit('spades').slice(0, 12),
-      }),
+      isWon([
+        pile('clubs', fullSuit('clubs')),
+        pile('diamonds', fullSuit('diamonds')),
+        pile('hearts', fullSuit('hearts')),
+        pile('spades', fullSuit('spades').slice(0, 12)),
+      ]),
     ).toBe(false);
     expect(
-      isWon({
-        clubs: fullSuit('clubs'),
-        diamonds: fullSuit('diamonds'),
-        hearts: fullSuit('hearts'),
-        spades: fullSuit('spades'),
-      }),
+      isWon([
+        pile('clubs', fullSuit('clubs')),
+        pile('diamonds', fullSuit('diamonds')),
+        pile('hearts', fullSuit('hearts')),
+        pile('spades', fullSuit('spades')),
+      ]),
     ).toBe(true);
   });
 });
@@ -472,12 +591,12 @@ describe('move', () => {
       state,
       { kind: 'tableau', index: 0 },
       0,
-      { kind: 'foundation', suit: 'spades' },
+      { kind: 'foundation', index: 0 },
       3000,
     );
 
     expect(next.tableau[0]).toEqual([]);
-    expect(next.foundations.spades).toEqual([card('spades', 1)]);
+    expect(next.foundations[0]).toEqual(pile('spades', [card('spades', 1)]));
     expect(next.score).toBe(10);
     expect(next.status).toBe('playing');
     expect(next.startedAt).toBe(3000);
@@ -491,49 +610,53 @@ describe('move', () => {
       state,
       { kind: 'waste' },
       0,
-      { kind: 'foundation', suit: 'hearts' },
+      { kind: 'foundation', index: 2 },
       4000,
     );
 
     expect(next.waste).toEqual([]);
-    expect(next.foundations.hearts).toEqual([card('hearts', 1)]);
+    expect(next.foundations[2]).toEqual(pile('hearts', [card('hearts', 1)]));
     expect(next.score).toBe(10);
   });
 
   it('penalises moving foundation cards back to the tableau', () => {
     const state = createTestState({
-      foundations: {
-        ...emptyFoundations(),
-        spades: [card('spades', 1), card('spades', 2)],
-      },
+      foundations: [
+        pile('spades', [card('spades', 1), card('spades', 2)]),
+        pile(null),
+        pile(null),
+        pile(null),
+      ],
       tableau: [[card('hearts', 3)], [], [], [], [], [], []],
       score: 20,
     });
     const next = move(
       state,
-      { kind: 'foundation', suit: 'spades' },
+      { kind: 'foundation', index: 0 },
       1,
       { kind: 'tableau', index: 0 },
       5000,
     );
 
-    expect(next.foundations.spades).toEqual([card('spades', 1)]);
+    expect(next.foundations[0]).toEqual(pile('spades', [card('spades', 1)]));
     expect(next.tableau[0]).toEqual([card('hearts', 3), card('spades', 2)]);
     expect(next.score).toBe(5);
   });
 
   it('never lets the score drop below zero', () => {
     const state = createTestState({
-      foundations: {
-        ...emptyFoundations(),
-        spades: [card('spades', 1), card('spades', 2)],
-      },
+      foundations: [
+        pile('spades', [card('spades', 1), card('spades', 2)]),
+        pile(null),
+        pile(null),
+        pile(null),
+      ],
       tableau: [[card('hearts', 3)], [], [], [], [], [], []],
       score: 10,
     });
     const next = move(
       state,
-      { kind: 'foundation', suit: 'spades' },
+      { kind: 'foundation', index: 0 },
       1,
       { kind: 'tableau', index: 0 },
       5000,
@@ -563,13 +686,13 @@ describe('move', () => {
       state,
       { kind: 'tableau', index: 0 },
       0,
-      { kind: 'foundation', suit: 'spades' },
+      { kind: 'foundation', index: 3 },
       11000,
     );
 
     expect(next.status).toBe('won');
     expect(next.finishedAt).toBe(11000);
-    expect(next.foundations.spades).toHaveLength(13);
+    expect(next.foundations[3].cards).toHaveLength(13);
     expect(next.stats).toEqual({
       gamesWon: 1,
       bestTimeSeconds: 10,
@@ -591,7 +714,7 @@ describe('move', () => {
       state,
       { kind: 'tableau', index: 0 },
       0,
-      { kind: 'foundation', suit: 'spades' },
+      { kind: 'foundation', index: 3 },
       11000,
     );
 
@@ -615,7 +738,7 @@ describe('move', () => {
       faster,
       { kind: 'tableau', index: 0 },
       0,
-      { kind: 'foundation', suit: 'spades' },
+      { kind: 'foundation', index: 3 },
       11000,
     );
     expect(fasterNext.stats).toEqual({
@@ -636,7 +759,7 @@ describe('move', () => {
       oddClock,
       { kind: 'tableau', index: 0 },
       0,
-      { kind: 'foundation', suit: 'spades' },
+      { kind: 'foundation', index: 3 },
       11000,
     );
     expect(oddNext.stats).toEqual({
@@ -752,7 +875,7 @@ describe('undo', () => {
       state,
       { kind: 'tableau', index: 0 },
       0,
-      { kind: 'foundation', suit: 'spades' },
+      { kind: 'foundation', index: 3 },
       11000,
     );
     const restored = undo(won);
@@ -761,7 +884,26 @@ describe('undo', () => {
     expect(restored.finishedAt).toBeNull();
     expect(restored.stats).toEqual(state.stats);
     expect(restored.history).toHaveLength(0);
-    expect(restored.foundations.spades).toHaveLength(12);
+    expect(restored.foundations[3].cards).toHaveLength(12);
+  });
+
+  it('restores unassigned foundation slots after undoing an ace', () => {
+    const state = createTestState({
+      tableau: [[card('hearts', 1)], [], [], [], [], [], []],
+    });
+    const next = move(
+      state,
+      { kind: 'tableau', index: 0 },
+      0,
+      { kind: 'foundation', index: 1 },
+      1000,
+    );
+
+    expect(next.foundations[1]).toEqual(pile('hearts', [card('hearts', 1)]));
+
+    const restored = undo(next);
+
+    expect(restored.foundations[1]).toEqual(pile(null));
   });
 });
 
@@ -787,10 +929,10 @@ describe('gameReducer', () => {
       type: 'move',
       source: { kind: 'tableau', index: 0 },
       cardIndex: 0,
-      destination: { kind: 'foundation', suit: 'spades' },
+      destination: { kind: 'foundation', index: 0 },
       now: 2000,
     });
-    expect(moved.foundations.spades).toEqual([card('spades', 1)]);
+    expect(moved.foundations[0]).toEqual(pile('spades', [card('spades', 1)]));
     expect(moved.moves).toBe(2);
 
     expect(gameReducer(moved, { type: 'undo' })).toEqual(drawn);

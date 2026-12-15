@@ -5,6 +5,7 @@ import type {
   Destination,
   DragData,
   DrawCount,
+  GameState,
   PlayablePileRef,
   Selection,
 } from 'src/types';
@@ -26,25 +27,36 @@ function getPileKey(pile: PlayablePileRef): string {
   }
 
   if (pile.kind === 'foundation') {
-    return `foundation-${pile.suit}`;
+    return `foundation-${String(pile.index)}`;
   }
 
   return `tableau-${String(pile.index)}`;
 }
 
-function getDestinationName(destination: Destination): string {
-  return destination.kind === 'foundation'
-    ? `${SUIT_NAMES[destination.suit]} foundation`
-    : `tableau column ${String(destination.index + 1)}`;
+function getDestinationName(
+  state: GameState,
+  destination: Destination,
+  cards: Card[],
+): string {
+  if (destination.kind === 'foundation') {
+    const suit = state.foundations[destination.index]?.suit ?? cards[0].suit;
+    return `${SUIT_NAMES[suit]} foundation`;
+  }
+
+  return `tableau column ${String(destination.index + 1)}`;
 }
 
-function getMoveDescription(cards: Card[], destination: Destination): string {
+function getMoveDescription(
+  state: GameState,
+  cards: Card[],
+  destination: Destination,
+): string {
   const subject =
     cards.length === 1
       ? getCardName(cards[0])
       : `${String(cards.length)} cards`;
 
-  return `Moved ${subject} to ${getDestinationName(destination)}`;
+  return `Moved ${subject} to ${getDestinationName(state, destination, cards)}`;
 }
 
 export function Solitaire() {
@@ -95,7 +107,7 @@ export function Solitaire() {
       );
       move(selection.source, selection.cardIndex, destination);
       setSelection(null);
-      setAnnouncement(getMoveDescription(cards, destination));
+      setAnnouncement(getMoveDescription(state, cards, destination));
       return;
     }
 
@@ -123,7 +135,7 @@ export function Solitaire() {
     const cards = getPickUpCards(state, source, cardIndex);
     move(source, cardIndex, destination);
     setSelection(null);
-    setAnnouncement(getMoveDescription(cards, destination));
+    setAnnouncement(getMoveDescription(state, cards, destination));
   }
 
   function handleEmptyPileClick(destination: Destination) {
@@ -138,7 +150,7 @@ export function Solitaire() {
       );
       move(selection.source, selection.cardIndex, destination);
       setSelection(null);
-      setAnnouncement(getMoveDescription(cards, destination));
+      setAnnouncement(getMoveDescription(state, cards, destination));
       return;
     }
 
@@ -177,7 +189,7 @@ export function Solitaire() {
     const cards = getPickUpCards(state, drag.source, drag.cardIndex);
     move(drag.source, drag.cardIndex, destination);
     setSelection(null);
-    setAnnouncement(getMoveDescription(cards, destination));
+    setAnnouncement(getMoveDescription(state, cards, destination));
   }
 
   const bestTime =

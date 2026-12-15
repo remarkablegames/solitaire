@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type {
   Card as CardModel,
+  FoundationPile,
   Foundations,
   GameState,
   Suit,
@@ -19,13 +20,12 @@ function card(suit: Suit, rank: number, faceUp = true): CardModel {
   };
 }
 
+function pile(suit: Suit | null, cards: CardModel[] = []): FoundationPile {
+  return { suit, cards };
+}
+
 function emptyFoundations(): Foundations {
-  return {
-    clubs: [],
-    diamonds: [],
-    hearts: [],
-    spades: [],
-  };
+  return [pile(null), pile(null), pile(null), pile(null)];
 }
 
 function makeState(): GameState {

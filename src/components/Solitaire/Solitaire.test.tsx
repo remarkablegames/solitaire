@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { SolitaireController } from 'src/hooks/useSolitaire';
 import type {
   Card as CardModel,
+  FoundationPile,
   Foundations,
   GameState,
   LifetimeStats,
@@ -43,13 +44,12 @@ function fullSuit(suit: Suit): CardModel[] {
   return Array.from({ length: 13 }, (_, index) => card(suit, index + 1));
 }
 
+function pile(suit: Suit | null, cards: CardModel[] = []): FoundationPile {
+  return { suit, cards };
+}
+
 function emptyFoundations(): Foundations {
-  return {
-    clubs: [],
-    diamonds: [],
-    hearts: [],
-    spades: [],
-  };
+  return [pile(null), pile(null), pile(null), pile(null)];
 }
 
 function makeState(overrides: Partial<GameState> = {}): GameState {
@@ -179,10 +179,12 @@ describe('Solitaire', () => {
     setup(
       makeState({
         waste: [card('clubs', 2), card('hearts', 3)],
-        foundations: {
-          ...emptyFoundations(),
-          hearts: [card('hearts', 1), card('hearts', 2)],
-        },
+        foundations: [
+          pile('hearts', [card('hearts', 1), card('hearts', 2)]),
+          pile(null),
+          pile(null),
+          pile(null),
+        ],
       }),
     );
 
@@ -202,16 +204,16 @@ describe('Solitaire', () => {
     expectAnnouncement('Selection cleared');
 
     act(() => {
-      getBoard().onCardClick({ kind: 'foundation', suit: 'hearts' }, 1);
+      getBoard().onCardClick({ kind: 'foundation', index: 0 }, 1);
     });
     expect(getBoard().selection).toEqual({
-      source: { kind: 'foundation', suit: 'hearts' },
+      source: { kind: 'foundation', index: 0 },
       cardIndex: 1,
     });
     expectAnnouncement('Selected 2 of hearts');
 
     act(() => {
-      getBoard().onCardClick({ kind: 'foundation', suit: 'hearts' }, 1);
+      getBoard().onCardClick({ kind: 'foundation', index: 0 }, 1);
     });
     expect(getBoard().selection).toBeNull();
     expectAnnouncement('Selection cleared');
@@ -295,7 +297,7 @@ describe('Solitaire', () => {
     expect(controller.move).toHaveBeenCalledWith(
       { kind: 'tableau', index: 0 },
       0,
-      { kind: 'foundation', suit: 'spades' },
+      { kind: 'foundation', index: 0 },
     );
     expect(getBoard().selection).toBeNull();
     expectAnnouncement('Moved Ace of spades to Spades foundation');
@@ -313,7 +315,7 @@ describe('Solitaire', () => {
 
     expect(controller.move).toHaveBeenCalledWith({ kind: 'waste' }, 1, {
       kind: 'foundation',
-      suit: 'hearts',
+      index: 0,
     });
     expect(getBoard().selection).toBeNull();
     expectAnnouncement('Moved Ace of hearts to Hearts foundation');
@@ -362,7 +364,7 @@ describe('Solitaire', () => {
     expectAnnouncement('Moved King of spades to tableau column 2');
   });
 
-  it('moves a selected card to an empty foundation', () => {
+  it('moves a selected ace into the chosen foundation slot', () => {
     const state = makeState({
       tableau: [[card('hearts', 1)], [], [], [], [], [], []],
     });
@@ -372,13 +374,13 @@ describe('Solitaire', () => {
       getBoard().onCardClick({ kind: 'tableau', index: 0 }, 0);
     });
     act(() => {
-      getBoard().onEmptyPileClick({ kind: 'foundation', suit: 'hearts' });
+      getBoard().onEmptyPileClick({ kind: 'foundation', index: 2 });
     });
 
     expect(controller.move).toHaveBeenCalledWith(
       { kind: 'tableau', index: 0 },
       0,
-      { kind: 'foundation', suit: 'hearts' },
+      { kind: 'foundation', index: 2 },
     );
     expectAnnouncement('Moved Ace of hearts to Hearts foundation');
   });
@@ -599,12 +601,12 @@ describe('Solitaire', () => {
   it('shows the win dialog, closes it, and reopens it on undo', async () => {
     const user = userEvent.setup();
     const wonState: GameState = makeState({
-      foundations: {
-        clubs: fullSuit('clubs'),
-        diamonds: fullSuit('diamonds'),
-        hearts: fullSuit('hearts'),
-        spades: fullSuit('spades'),
-      },
+      foundations: [
+        pile('clubs', fullSuit('clubs')),
+        pile('diamonds', fullSuit('diamonds')),
+        pile('hearts', fullSuit('hearts')),
+        pile('spades', fullSuit('spades')),
+      ],
       status: 'won',
       startedAt: 1000,
       finishedAt: 65_000,

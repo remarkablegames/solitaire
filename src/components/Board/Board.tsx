@@ -12,10 +12,8 @@ import type {
   GameState,
   PlayablePileRef,
   Selection,
-  Suit,
 } from 'src/types';
 import { createBoardDndHandlers } from 'src/utils/boardDnd';
-import { SUITS } from 'src/utils/deck';
 import { canMove, getPickUpCards } from 'src/utils/solitaire';
 
 import { Card } from '../Card';
@@ -41,8 +39,13 @@ const TABLEAU_COLUMNS = Array.from({ length: 7 }, (_, index) => ({
   index,
 }));
 
+const FOUNDATION_SLOTS = Array.from({ length: 4 }, (_, index) => ({
+  id: `foundation-${String(index)}`,
+  index,
+}));
+
 interface DroppableFoundationProps {
-  suit: Suit;
+  index: number;
   state: GameState;
   drag: DragData | null;
   selection: Selection | null;
@@ -52,7 +55,7 @@ interface DroppableFoundationProps {
 }
 
 function DroppableFoundation({
-  suit,
+  index,
   state,
   drag,
   selection,
@@ -60,38 +63,39 @@ function DroppableFoundation({
   onCardClick,
   onEmptyPileClick,
 }: DroppableFoundationProps) {
-  const cards = state.foundations[suit];
-  const destination: Destination = { kind: 'foundation', suit };
+  const foundation = state.foundations[index];
+  const destination: Destination = { kind: 'foundation', index };
   const { ref, isDropTarget } = useDroppable<DropData>({
-    id: `foundation-${suit}`,
+    id: `foundation-${String(index)}`,
     data: { destination },
   });
   const selected =
     selection?.source.kind === 'foundation' &&
-    selection.source.suit === suit &&
-    selection.cardIndex === cards.length - 1;
+    selection.source.index === index &&
+    selection.cardIndex === foundation.cards.length - 1;
   const dragging =
-    drag?.source.kind === 'foundation' && drag.source.suit === suit;
+    drag?.source.kind === 'foundation' && drag.source.index === index;
   const isValidTarget = drag
     ? canMove(state, drag.source, drag.cardIndex, destination)
     : false;
 
   return (
     <Foundation
-      cards={cards}
+      cards={foundation.cards}
       dragging={dragging}
       dropRef={ref}
       hasSelection={hasSelection}
+      index={index}
       isDropTarget={isDropTarget}
       isValidTarget={isValidTarget}
       onCardClick={() => {
-        onCardClick({ kind: 'foundation', suit }, cards.length - 1);
+        onCardClick({ kind: 'foundation', index }, foundation.cards.length - 1);
       }}
       onEmptyClick={() => {
         onEmptyPileClick(destination);
       }}
       selected={selected}
-      suit={suit}
+      suit={foundation.suit}
     />
   );
 }
@@ -205,16 +209,16 @@ function BoardContent({
             wasteSelected={wasteSelected}
           />
           <div aria-hidden="true" />
-          {SUITS.map((suit) => (
+          {FOUNDATION_SLOTS.map(({ id, index }) => (
             <DroppableFoundation
               drag={drag}
               hasSelection={hasSelection}
-              key={suit}
+              index={index}
+              key={id}
               onCardClick={onCardClick}
               onEmptyPileClick={onEmptyPileClick}
               selection={selection}
               state={state}
-              suit={suit}
             />
           ))}
         </div>

@@ -88,7 +88,7 @@ describe('DraggableCard', () => {
         cardIndex={1}
         dragging={false}
         onClick={vi.fn()}
-        source={{ kind: 'foundation', suit: 'spades' }}
+        source={{ kind: 'foundation', index: 0 }}
       />,
     );
 

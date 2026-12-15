@@ -21,7 +21,7 @@ export interface WastePileRef {
 
 export interface FoundationPileRef {
   kind: 'foundation';
-  suit: Suit;
+  index: number;
 }
 
 export interface TableauPileRef {
@@ -35,12 +35,12 @@ export type PileRef = StockPileRef | PlayablePileRef;
 
 export type Destination = FoundationPileRef | TableauPileRef;
 
-export interface Foundations {
-  clubs: Card[];
-  diamonds: Card[];
-  hearts: Card[];
-  spades: Card[];
+export interface FoundationPile {
+  suit: Suit | null;
+  cards: Card[];
 }
+
+export type Foundations = FoundationPile[];
 
 export interface Selection {
   source: PlayablePileRef;

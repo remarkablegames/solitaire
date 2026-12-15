@@ -10,7 +10,7 @@ import type {
   PlayablePileRef,
 } from 'src/types';
 
-import { createDeck, isRedSuit, shuffle, SUITS } from './deck';
+import { createDeck, isRedSuit, shuffle } from './deck';
 
 export const DEFAULT_DRAW_COUNT: DrawCount = 3;
 
@@ -33,12 +33,10 @@ export type GameAction =
   | { type: 'undo' };
 
 function createFoundations(): Foundations {
-  return {
-    clubs: [],
-    diamonds: [],
-    hearts: [],
-    spades: [],
-  };
+  return Array.from({ length: 4 }, () => ({
+    suit: null,
+    cards: [],
+  }));
 }
 
 export function createGame(
@@ -119,13 +117,13 @@ export function getPickUpCards(
   }
 
   if (source.kind === 'foundation') {
-    const foundation = state.foundations[source.suit];
+    const foundation = state.foundations.at(source.index);
 
-    if (cardIndex !== foundation.length - 1) {
+    if (!foundation || cardIndex !== foundation.cards.length - 1) {
       return [];
     }
 
-    const card = foundation.at(cardIndex);
+    const card = foundation.cards.at(cardIndex);
     return card ? [card] : [];
   }
 
@@ -156,15 +154,27 @@ function canMoveCards(
     return canStackOnTableau(card, tableau[tableau.length - 1]);
   }
 
-  if (
-    source.kind === 'foundation' ||
-    cards.length !== 1 ||
-    card.suit !== destination.suit
-  ) {
+  if (source.kind === 'foundation' || cards.length !== 1) {
     return false;
   }
 
-  return canStackOnFoundation(card, state.foundations[destination.suit]);
+  const foundation = state.foundations.at(destination.index);
+
+  if (!foundation) {
+    return false;
+  }
+
+  if (foundation.suit === null) {
+    return (
+      card.rank === 1 &&
+      !state.foundations.some((pile) => pile.suit === card.suit)
+    );
+  }
+
+  return (
+    foundation.suit === card.suit &&
+    canStackOnFoundation(card, foundation.cards)
+  );
 }
 
 export function canMove(
@@ -188,16 +198,37 @@ export function getFoundationMove(
     return null;
   }
 
+  const card = cards[0];
+  let index = state.foundations.findIndex(
+    (foundation) => foundation.suit === card.suit,
+  );
+
+  if (index === -1) {
+    if (card.rank !== 1) {
+      return null;
+    }
+
+    index = state.foundations.findIndex(
+      (foundation) => foundation.suit === null,
+    );
+  }
+
+  if (index === -1) {
+    return null;
+  }
+
   const destination: Destination = {
     kind: 'foundation',
-    suit: cards[0].suit,
+    index,
   };
 
   return canMoveCards(state, source, cards, destination) ? destination : null;
 }
 
 export function isWon(foundations: Foundations): boolean {
-  return SUITS.every((suit) => foundations[suit].length === 13);
+  return foundations.every(
+    (foundation) => foundation.suit !== null && foundation.cards.length === 13,
+  );
 }
 
 function createSnapshot(state: GameState): GameSnapshot {
@@ -275,10 +306,11 @@ export function move(
   } else if (source.kind === 'waste') {
     waste = state.waste.slice(0, -1);
   } else {
-    foundations = {
-      ...state.foundations,
-      [source.suit]: state.foundations[source.suit].slice(0, -1),
-    };
+    foundations = state.foundations.map((foundation, index) =>
+      index === source.index
+        ? { ...foundation, cards: foundation.cards.slice(0, -1) }
+        : foundation,
+    );
   }
 
   if (destination.kind === 'tableau') {
@@ -286,10 +318,14 @@ export function move(
       index === destination.index ? [...column, ...movedCards] : column,
     );
   } else {
-    foundations = {
-      ...foundations,
-      [destination.suit]: [...foundations[destination.suit], ...movedCards],
-    };
+    foundations = foundations.map((foundation, index) =>
+      index === destination.index
+        ? {
+            suit: foundation.suit ?? movedCards[0].suit,
+            cards: [...foundation.cards, ...movedCards],
+          }
+        : foundation,
+    );
   }
 
   let scoreDelta = 0;

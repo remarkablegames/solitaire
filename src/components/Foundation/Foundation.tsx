@@ -4,7 +4,8 @@ import { SUIT_NAMES, SUIT_SYMBOLS } from 'src/utils/deck';
 import { DraggableCard } from '../DraggableCard';
 
 export interface FoundationProps {
-  suit: Suit;
+  index: number;
+  suit: Suit | null;
   cards: CardModel[];
   selected: boolean;
   dragging: boolean;
@@ -17,6 +18,7 @@ export interface FoundationProps {
 }
 
 export function Foundation({
+  index,
   suit,
   cards,
   selected,
@@ -28,7 +30,15 @@ export function Foundation({
   onCardClick,
   onEmptyClick,
 }: FoundationProps) {
-  const suitName = SUIT_NAMES[suit];
+  const suitName = suit === null ? null : SUIT_NAMES[suit];
+  const label =
+    suitName === null
+      ? `Foundation slot ${String(index + 1)}`
+      : `${suitName} foundation`;
+  const emptyLabel =
+    suitName === null
+      ? `Empty foundation slot ${String(index + 1)}`
+      : `Empty ${suitName} foundation`;
   const topCard = cards.at(-1);
   const highlight = isDropTarget
     ? 'ring-2 ring-amber-300 ring-offset-2 ring-offset-emerald-950'
@@ -38,7 +48,7 @@ export function Foundation({
 
   return (
     <div
-      aria-label={`${suitName} foundation`}
+      aria-label={label}
       className={`rounded-md ${highlight}`}
       ref={dropRef}
       role="group"
@@ -50,17 +60,19 @@ export function Foundation({
           dragging={dragging}
           onClick={onCardClick}
           selected={selected}
-          source={{ kind: 'foundation', suit }}
+          source={{ kind: 'foundation', index }}
         />
       ) : (
         <button
-          aria-label={`Empty ${suitName} foundation`}
+          aria-label={emptyLabel}
           className="relative grid aspect-[5/7] w-full cursor-pointer place-items-center rounded-md border-2 border-dashed border-emerald-100/25 bg-emerald-950/20 text-2xl text-emerald-100/30 transition-colors hover:border-emerald-100/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:cursor-default disabled:hover:border-emerald-100/25"
           disabled={!hasSelection}
           onClick={onEmptyClick}
           type="button"
         >
-          <span aria-hidden="true">{SUIT_SYMBOLS[suit]}</span>
+          <span aria-hidden="true">
+            {suit === null ? 'A' : SUIT_SYMBOLS[suit]}
+          </span>
         </button>
       )}
     </div>
