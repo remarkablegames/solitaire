@@ -82,9 +82,7 @@ describe('Foundation', () => {
     expect(onEmptyClick).toHaveBeenCalledTimes(1);
   });
 
-  it('shows and interacts with the top card', async () => {
-    const user = userEvent.setup();
-    const onCardClick = vi.fn();
+  it('hides the top card while dragging', () => {
     render(
       <Foundation
         cards={[aceOfHearts, twoOfHearts]}
@@ -94,7 +92,7 @@ describe('Foundation', () => {
         index={1}
         isDropTarget={false}
         isValidTarget={false}
-        onCardClick={onCardClick}
+        onCardClick={vi.fn()}
         onEmptyClick={vi.fn()}
         selected
         suit="hearts"
@@ -105,16 +103,13 @@ describe('Foundation', () => {
       screen.queryByRole('button', { name: 'draggable hearts-1' }),
     ).not.toBeInTheDocument();
 
-    const topCard = screen.getByRole('button', {
-      name: 'draggable hearts-2',
-    });
-    expect(topCard).toBeVisible();
-    expect(topCard).toHaveAttribute('aria-pressed', 'true');
-    expect(topCard).toHaveClass('dragging');
+    expect(
+      screen.queryByRole('button', { name: 'draggable hearts-2' }),
+    ).not.toBeInTheDocument();
 
-    await user.click(topCard);
-
-    expect(onCardClick).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole('button', { name: 'Empty Hearts foundation' }),
+    ).toBeVisible();
   });
 
   it('labels an unassigned slot and lets an ace claim it', async () => {

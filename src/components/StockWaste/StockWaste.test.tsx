@@ -172,8 +172,7 @@ describe('StockWaste', () => {
     ).toBeVisible();
   });
 
-  it('renders and interacts with the top waste card', async () => {
-    const user = userEvent.setup();
+  it('hides the top waste card while dragging', () => {
     const props = {
       ...createProps(),
       waste: [wasteCard, secondWasteCard],
@@ -182,19 +181,8 @@ describe('StockWaste', () => {
     };
     render(<StockWaste {...props} />);
 
-    const button = screen.getByRole('button', {
-      name: 'draggable hearts-3',
-    });
-    expect(button).toBeVisible();
-    expect(button).toHaveAttribute('aria-pressed', 'true');
-    expect(button).toHaveClass('dragging');
-
-    await user.click(button);
-
-    expect(props.onWasteClick).toHaveBeenCalledTimes(1);
-
-    await user.dblClick(button);
-
-    expect(props.onWasteDoubleClick).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByRole('button', { name: 'draggable hearts-3' }),
+    ).not.toBeInTheDocument();
   });
 });

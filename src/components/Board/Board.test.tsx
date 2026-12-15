@@ -315,9 +315,9 @@ describe('Board', () => {
     const props = makeProps(makeDragState());
     const { container } = render(<Board {...props} />);
 
-    expect(screen.getByRole('button', { name: '2 of spades' })).toHaveClass(
-      'opacity-40',
-    );
+    expect(
+      screen.queryByRole('button', { name: '2 of spades' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Tableau column 3' })).toHaveClass(
       'ring-1',
     );
@@ -373,9 +373,9 @@ describe('Board', () => {
     const props = makeProps(makeDragState());
     const { container } = render(<Board {...props} />);
 
-    expect(screen.getByRole('button', { name: '2 of clubs' })).toHaveClass(
-      'opacity-40',
-    );
+    expect(
+      screen.queryByRole('button', { name: '2 of clubs' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Tableau column 3' })).toHaveClass(
       'ring-1',
     );
@@ -393,12 +393,12 @@ describe('Board', () => {
     const props = makeProps(makeDragState());
     const { container } = render(<Board {...props} />);
 
-    expect(screen.getByRole('button', { name: '9 of diamonds' })).toHaveClass(
-      'opacity-40',
-    );
-    expect(screen.getByRole('button', { name: '8 of clubs' })).toHaveClass(
-      'opacity-40',
-    );
+    expect(
+      screen.queryByRole('button', { name: '9 of diamonds' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '8 of clubs' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Tableau column 1' })).toHaveClass(
       'ring-1',
     );

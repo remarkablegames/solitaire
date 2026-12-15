@@ -53,7 +53,7 @@ export function Foundation({
       ref={dropRef}
       role="group"
     >
-      {topCard ? (
+      {topCard && !dragging ? (
         <DraggableCard
           card={topCard}
           cardIndex={cards.length - 1}

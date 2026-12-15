@@ -164,14 +164,11 @@ describe('Tableau', () => {
     );
 
     expect(
-      screen.getByRole('button', { name: 'draggable hearts-12' }),
-    ).toHaveClass('dragging');
+      screen.queryByRole('button', { name: 'draggable hearts-12' }),
+    ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'draggable clubs-11' }),
-    ).toHaveClass('dragging');
-    expect(
-      screen.getByRole('button', { name: 'draggable clubs-11' }),
-    ).toHaveAttribute('aria-pressed', 'true');
+      screen.queryByRole('button', { name: 'draggable clubs-11' }),
+    ).not.toBeInTheDocument();
 
     rerender(
       <Tableau

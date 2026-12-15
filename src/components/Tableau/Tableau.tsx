@@ -76,6 +76,10 @@ export function Tableau({
             return <Card card={card} key={card.id} style={style} />;
           }
 
+          if (dragging) {
+            return null;
+          }
+
           return (
             <DraggableCard
               card={card}

@@ -79,15 +79,17 @@ export function StockWaste({
                 style={style}
               >
                 {cardIndex === waste.length - 1 ? (
-                  <DraggableCard
-                    card={card}
-                    cardIndex={cardIndex}
-                    dragging={wasteDragging}
-                    onClick={onWasteClick}
-                    onDoubleClick={onWasteDoubleClick}
-                    selected={wasteSelected}
-                    source={{ kind: 'waste' }}
-                  />
+                  wasteDragging ? null : (
+                    <DraggableCard
+                      card={card}
+                      cardIndex={cardIndex}
+                      dragging={wasteDragging}
+                      onClick={onWasteClick}
+                      onDoubleClick={onWasteDoubleClick}
+                      selected={wasteSelected}
+                      source={{ kind: 'waste' }}
+                    />
+                  )
                 ) : (
                   <Card card={card} />
                 )}
