@@ -18,10 +18,5 @@ describe('App component', () => {
     expect(
       screen.getByRole('region', { name: 'Solitaire game' }),
     ).toBeVisible();
-    expect(
-      screen.getByText(
-        /Double-click to send it to its foundation\. Press Escape to cancel\./i,
-      ),
-    ).toBeVisible();
   });
 });

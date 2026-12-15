@@ -14,11 +14,6 @@ export function App() {
         </header>
 
         <Solitaire />
-
-        <p className="text-center text-sm text-emerald-100/60">
-          Click a card, then a destination. Double-click to send it to its
-          foundation. Press Escape to cancel.
-        </p>
       </div>
     </main>
   );
