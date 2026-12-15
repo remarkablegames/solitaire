@@ -241,7 +241,7 @@ function BoardContent({
         </div>
       </div>
 
-      <DragOverlay>
+      <DragOverlay dropAnimation={null}>
         {drag ? <DragPreview drag={drag} state={state} /> : null}
       </DragOverlay>
     </>
