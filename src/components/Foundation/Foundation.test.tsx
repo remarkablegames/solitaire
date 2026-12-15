@@ -82,7 +82,7 @@ describe('Foundation', () => {
     expect(onEmptyClick).toHaveBeenCalledTimes(1);
   });
 
-  it('hides the top card while dragging', () => {
+  it('reveals the card underneath while dragging the top card', () => {
     render(
       <Foundation
         cards={[aceOfHearts, twoOfHearts]}
@@ -100,11 +100,37 @@ describe('Foundation', () => {
     );
 
     expect(
-      screen.queryByRole('button', { name: 'draggable hearts-1' }),
+      screen.queryByRole('button', { name: 'draggable hearts-2' }),
     ).not.toBeInTheDocument();
 
     expect(
-      screen.queryByRole('button', { name: 'draggable hearts-2' }),
+      screen.getByRole('button', { name: 'draggable hearts-1' }),
+    ).toBeVisible();
+
+    expect(
+      screen.queryByRole('button', { name: 'Empty Hearts foundation' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the empty placeholder while dragging the only card', () => {
+    render(
+      <Foundation
+        cards={[aceOfHearts]}
+        dragging
+        dropRef={vi.fn()}
+        hasSelection={false}
+        index={1}
+        isDropTarget={false}
+        isValidTarget={false}
+        onCardClick={vi.fn()}
+        onEmptyClick={vi.fn()}
+        selected
+        suit="hearts"
+      />,
+    );
+
+    expect(
+      screen.queryByRole('button', { name: 'draggable hearts-1' }),
     ).not.toBeInTheDocument();
 
     expect(

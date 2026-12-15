@@ -40,6 +40,7 @@ export function Foundation({
       ? `Empty foundation slot ${String(index + 1)}`
       : `Empty ${suitName} foundation`;
   const topCard = cards.at(-1);
+  const cardUnderneath = cards.length > 1 ? cards.at(-2) : null;
   const highlight = isDropTarget
     ? 'ring-2 ring-amber-300 ring-offset-2 ring-offset-emerald-950'
     : isValidTarget
@@ -58,6 +59,15 @@ export function Foundation({
           card={topCard}
           cardIndex={cards.length - 1}
           dragging={dragging}
+          onClick={onCardClick}
+          selected={selected}
+          source={{ kind: 'foundation', index }}
+        />
+      ) : cardUnderneath && dragging ? (
+        <DraggableCard
+          card={cardUnderneath}
+          cardIndex={cards.length - 2}
+          dragging={false}
           onClick={onCardClick}
           selected={selected}
           source={{ kind: 'foundation', index }}
