@@ -71,7 +71,7 @@ describe('game persistence', () => {
   it('creates a new game when nothing is stored', () => {
     const state = loadGame();
 
-    expect(state.drawCount).toBe(3);
+    expect(state.drawCount).toBe(1);
     expect(state.moves).toBe(0);
     expect(state.tableau.map((column) => column.length)).toEqual([
       1, 2, 3, 4, 5, 6, 7,
@@ -85,7 +85,7 @@ describe('game persistence', () => {
 
     const state = loadGame();
 
-    expect(state.drawCount).toBe(3);
+    expect(state.drawCount).toBe(1);
     expect(state.moves).toBe(0);
   });
 
@@ -94,7 +94,7 @@ describe('game persistence', () => {
 
     const state = loadGame();
 
-    expect(state.drawCount).toBe(3);
+    expect(state.drawCount).toBe(1);
     expect(state.moves).toBe(0);
   });
 
@@ -136,7 +136,7 @@ describe('game persistence', () => {
 
     const state = loadGame();
 
-    expect(state.drawCount).toBe(3);
+    expect(state.drawCount).toBe(1);
     expect(state.moves).toBe(0);
   });
 
@@ -298,7 +298,7 @@ describe('game persistence', () => {
 
     const state = loadGame();
 
-    expect(state.drawCount).toBe(3);
+    expect(state.drawCount).toBe(1);
     expect(state.moves).toBe(0);
   });
 

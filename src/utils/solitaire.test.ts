@@ -482,10 +482,10 @@ describe('getFoundationMove', () => {
 });
 
 describe('createGame', () => {
-  it('deals a classic draw-three game with default options', () => {
+  it('deals a classic draw-one game with default options', () => {
     const game = createGame();
 
-    expect(game.drawCount).toBe(3);
+    expect(game.drawCount).toBe(1);
     expect(game.tableau.map((column) => column.length)).toEqual([
       1, 2, 3, 4, 5, 6, 7,
     ]);

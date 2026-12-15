@@ -12,7 +12,7 @@ import type {
 
 import { createDeck, isRedSuit, shuffle } from './deck';
 
-export const DEFAULT_DRAW_COUNT: DrawCount = 3;
+const DEFAULT_DRAW_COUNT: DrawCount = 1;
 
 const DEFAULT_STATS: LifetimeStats = {
   gamesWon: 0,
