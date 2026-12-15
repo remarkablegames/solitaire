@@ -72,7 +72,7 @@ export function Card({
   style,
   className,
 }: CardProps) {
-  const classes = `relative block aspect-[5/7] w-full shrink-0 rounded-md border border-slate-300 bg-white shadow-md transition-shadow select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+  const classes = `relative block aspect-[5/7] w-full shrink-0 rounded-md border-2 border-slate-400 bg-white shadow-md transition-shadow select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
     selected
       ? 'z-10 ring-2 ring-amber-300 ring-offset-2 ring-offset-emerald-950'
       : ''
