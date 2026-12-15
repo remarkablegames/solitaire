@@ -13,7 +13,12 @@ import type {
   PlayablePileRef,
   Selection,
 } from 'src/types';
-import { canMove, createBoardDndHandlers, getPickUpCards } from 'src/utils';
+import {
+  canMove,
+  createBoardDndHandlers,
+  getCardMaxWidth,
+  getPickUpCards,
+} from 'src/utils';
 
 import { Card } from '../Card';
 import { Foundation } from '../Foundation';
@@ -29,6 +34,10 @@ export interface BoardProps {
   onEmptyPileClick: (destination: Destination) => void;
   onDragStart: () => void;
   onDrop: (drag: DragData, destination: Destination) => void;
+}
+
+interface BoardStyle extends React.CSSProperties {
+  '--card-width': string;
 }
 
 const BOARD_SENSORS = [PointerSensor];
@@ -181,6 +190,9 @@ function BoardContent({
   const { source } = useDragOperation();
   const drag = source ? (source.data as DragData) : null;
   const hasSelection = selection !== null;
+  const boardStyle: BoardStyle = {
+    '--card-width': getCardMaxWidth(state.tableau),
+  };
   const wasteSelected =
     selection?.source.kind === 'waste' &&
     selection.cardIndex === state.waste.length - 1;
@@ -189,8 +201,9 @@ function BoardContent({
     <>
       <div
         aria-label="Solitaire board"
-        className="flex flex-col gap-3 sm:gap-4"
+        className="flex w-full flex-col gap-3 sm:gap-4"
         role="group"
+        style={boardStyle}
       >
         <div className="grid grid-cols-7 gap-1 sm:gap-2">
           <StockWaste

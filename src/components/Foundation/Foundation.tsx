@@ -49,7 +49,7 @@ export function Foundation({
   return (
     <div
       aria-label={label}
-      className={`rounded-md ${highlight}`}
+      className={`mx-auto w-[var(--card-width)] rounded-md ${highlight}`}
       ref={dropRef}
       role="group"
     >

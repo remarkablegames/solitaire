@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactNode } from 'react';
 import type {
   Card as CardModel,
   DragData,
@@ -9,9 +8,9 @@ import type {
   GameState,
   Suit,
 } from 'src/types';
+import { getBoardHeightUnits, getCardMaxWidth } from 'src/utils';
 
-import type { BoardProps } from '.';
-import { Board } from '.';
+import { Board, type BoardProps } from '.';
 
 const { dndState } = vi.hoisted(() => ({
   dndState: {
@@ -21,8 +20,10 @@ const { dndState } = vi.hoisted(() => ({
 }));
 
 vi.mock('@dnd-kit/react', () => ({
-  DragDropProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
-  DragOverlay: ({ children }: { children: ReactNode }) => <>{children}</>,
+  DragDropProvider: ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  ),
+  DragOverlay: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   PointerSensor: {},
   useDragOperation: () => ({
     source: dndState.source ? { data: dndState.source } : null,
@@ -174,6 +175,38 @@ describe('Board', () => {
     expect(props.onCardDoubleClick).toHaveBeenCalledWith(
       { kind: 'tableau', index: 0 },
       1,
+    );
+  });
+
+  it('scales cards in place based on the tallest tableau column', () => {
+    const state = makeState();
+    const { rerender } = render(<Board {...makeProps(state)} />);
+    const board = screen.getByRole('group', { name: 'Solitaire board' });
+
+    expect(board.style.getPropertyValue('--card-width')).toBe(
+      getCardMaxWidth(state.tableau),
+    );
+    expect(board.style.maxWidth).toBe('');
+
+    const tallState = makeState({
+      tableau: [
+        [card('hearts', 1), card('spades', 2), card('hearts', 3)],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+      ],
+    });
+
+    rerender(<Board {...makeProps(tallState)} />);
+
+    expect(board.style.getPropertyValue('--card-width')).toBe(
+      getCardMaxWidth(tallState.tableau),
+    );
+    expect(getBoardHeightUnits(tallState.tableau)).toBeGreaterThan(
+      getBoardHeightUnits(state.tableau),
     );
   });
 

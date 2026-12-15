@@ -39,7 +39,11 @@ export function StockWaste({
 
   return (
     <div className="col-span-2 grid grid-cols-2 gap-1 sm:gap-2">
-      <div aria-label="Stock pile" role="group">
+      <div
+        aria-label="Stock pile"
+        className="mx-auto w-[var(--card-width)]"
+        role="group"
+      >
         {stockCard ? (
           <Card card={stockCard} label={drawLabel} onClick={onStockClick} />
         ) : (
@@ -63,7 +67,7 @@ export function StockWaste({
 
       <div
         aria-label="Waste pile"
-        className="relative aspect-[5/7] w-full"
+        className="relative mx-auto aspect-[5/7] w-[var(--card-width)]"
         role="group"
       >
         {visibleWaste.length > 0 ? (

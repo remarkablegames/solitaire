@@ -1,4 +1,5 @@
 import type { Card as CardModel, DragData, Selection } from 'src/types';
+import { FACE_DOWN_MARGIN, FACE_UP_MARGIN } from 'src/utils/boardLayout';
 
 import { Card } from '../Card';
 import { DraggableCard } from '../DraggableCard';
@@ -45,7 +46,7 @@ export function Tableau({
   return (
     <div
       aria-label={`Tableau column ${String(columnIndex + 1)}`}
-      className={`rounded-md ${highlight}`}
+      className={`mx-auto w-[var(--card-width)] rounded-md ${highlight}`}
       ref={dropRef}
       role="group"
     >
@@ -64,7 +65,7 @@ export function Tableau({
           const style =
             cardIndex === 0
               ? undefined
-              : { marginTop: card.faceUp ? '-105%' : '-120%' };
+              : { marginTop: card.faceUp ? FACE_UP_MARGIN : FACE_DOWN_MARGIN };
           const selected =
             selection?.source.kind === 'tableau' &&
             selection.source.index === columnIndex &&

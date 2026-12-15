@@ -33,7 +33,7 @@ Or download for desktop:
 - **Controls**: click/tap select-then-destination, double-click to foundation, <kbd>Escape</kbd> to cancel selection, and double-click to auto-place card.
 - **Undo, score, and timer**: undo any move, track your score and moves, and start a new game at any time.
 - **Saved progress**: your current game is saved in local storage, and lifetime statistics (wins, best time, fewest moves) are kept across games. Undoing a winning move also rolls back the win.
-- **Responsive**: supports touch dragging via long-press and includes dark-mode styling.
+- **Responsive**: supports touch dragging via long-press, includes dark-mode styling, and scales the board to fit the cards on screen.
 - **Accessibility**: accessible buttons, live announcements, focus styles, and an inert background while a dialog is open.
 
 ## Prerequisites

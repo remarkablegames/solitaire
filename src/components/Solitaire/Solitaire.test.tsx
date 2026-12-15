@@ -6,7 +6,6 @@ import type {
   FoundationPile,
   Foundations,
   GameState,
-  LifetimeStats,
   Suit,
 } from 'src/types';
 
@@ -120,33 +119,18 @@ describe('Solitaire', () => {
     useSolitaireMock.mockReset();
   });
 
-  it('renders the game and lifetime statistics', () => {
+  it('renders the game', () => {
     setup(makeState());
 
     expect(
       screen.getByRole('region', { name: 'Klondike Solitaire' }),
     ).toBeVisible();
     expect(screen.getByRole('group', { name: 'Game board' })).toBeVisible();
-
-    const footer = screen.getByRole('contentinfo');
-    expect(footer).toHaveTextContent(/Wins:\s*0/);
-    expect(footer).toHaveTextContent(/Best time:\s*—/);
-    expect(footer).toHaveTextContent(/Fewest moves:\s*—/);
-    expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
-  it('shows the best time, fewest moves, and live elapsed time', () => {
-    const stats: LifetimeStats = {
-      gamesWon: 3,
-      bestTimeSeconds: 65,
-      fewestMoves: 42,
-    };
-    setup(makeState({ stats }), { elapsedSeconds: 125 });
+  it('shows live elapsed time in the toolbar', () => {
+    setup(makeState(), { elapsedSeconds: 125 });
 
-    const footer = screen.getByRole('contentinfo');
-    expect(footer).toHaveTextContent(/Wins:\s*3/);
-    expect(footer).toHaveTextContent(/Best time:\s*1:05/);
-    expect(footer).toHaveTextContent(/Fewest moves:\s*42/);
     expect(screen.getByText('2:05')).toBeVisible();
   });
 

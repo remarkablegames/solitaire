@@ -10,7 +10,6 @@ import type {
 } from 'src/types';
 import {
   canMove,
-  formatTime,
   getCardName,
   getFoundationMove,
   getPickUpCards,
@@ -183,14 +182,15 @@ export function Solitaire() {
     setAnnouncement(getMoveDescription(cards, destination));
   }
 
-  const bestTime =
-    state.stats.bestTimeSeconds === null
-      ? '—'
-      : formatTime(state.stats.bestTimeSeconds);
-
   return (
-    <section aria-label="Klondike Solitaire" className="relative">
-      <div className="flex flex-col gap-3 sm:gap-4" inert={showWinDialog}>
+    <section
+      aria-label="Klondike Solitaire"
+      className="relative flex flex-1 flex-col"
+    >
+      <div
+        className="flex flex-1 flex-col gap-3 sm:gap-4"
+        inert={showWinDialog}
+      >
         <Toolbar
           canUndo={state.history.length > 0}
           drawCount={state.drawCount}
@@ -204,7 +204,7 @@ export function Solitaire() {
           score={state.score}
         />
 
-        <div className="rounded-2xl bg-emerald-950/25 p-2 ring-1 ring-white/10 sm:p-4">
+        <div className="flex-1 rounded-2xl bg-emerald-950/25 p-2 ring-1 ring-white/10 sm:p-4">
           <Board
             onCardClick={handleCardClick}
             onCardDoubleClick={handleCardDoubleClick}
@@ -218,27 +218,6 @@ export function Solitaire() {
             state={state}
           />
         </div>
-
-        <footer className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm text-emerald-100/70">
-          <span>
-            Wins:{' '}
-            <strong className="font-semibold text-emerald-50">
-              {state.stats.gamesWon}
-            </strong>
-          </span>
-          <span>
-            Best time:{' '}
-            <strong className="font-semibold text-emerald-50">
-              {bestTime}
-            </strong>
-          </span>
-          <span>
-            Fewest moves:{' '}
-            <strong className="font-semibold text-emerald-50">
-              {state.stats.fewestMoves ?? '—'}
-            </strong>
-          </span>
-        </footer>
       </div>
 
       {showWinDialog ? (
