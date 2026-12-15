@@ -385,6 +385,33 @@ describe('Solitaire', () => {
     expectAnnouncement('Moved Ace of hearts to Hearts foundation');
   });
 
+  it('moves a selected lone ace to another foundation slot', () => {
+    const state = makeState({
+      foundations: [
+        pile('hearts', [card('hearts', 1)]),
+        pile('spades'),
+        pile(null),
+        pile(null),
+      ],
+    });
+    const { controller } = setup(state);
+
+    act(() => {
+      getBoard().onCardClick({ kind: 'foundation', index: 0 }, 0);
+    });
+    act(() => {
+      getBoard().onEmptyPileClick({ kind: 'foundation', index: 1 });
+    });
+
+    expect(controller.move).toHaveBeenCalledWith(
+      { kind: 'foundation', index: 0 },
+      0,
+      { kind: 'foundation', index: 1 },
+    );
+    expect(getBoard().selection).toBeNull();
+    expectAnnouncement('Moved Ace of hearts to Hearts foundation');
+  });
+
   it('clears the selection when an empty pile cannot accept it', () => {
     const state = makeState({
       tableau: [[card('spades', 6)], [], [], [], [], [], []],

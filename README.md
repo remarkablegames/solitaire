@@ -23,16 +23,14 @@ Or download for desktop:
 ## How to Play
 
 - **Move cards**: click or tap a card to select it, then click or tap a destination pile. You can also drag and drop cards, or drag a face-up run from the tableau.
-- **Quick foundation move**: double-click a card to send it to its foundation automatically.
-- **Foundations**: foundation slots start unassigned. Place each Ace in the slot you want it to occupy; the first four Aces claim the slots in the order you place them, so you choose the left-to-right suit order.
+- **Auto-place**: double-click a card to auto-place it.
 - **Cancel**: press <kbd>Escape</kbd> or click the selected card again to clear your selection.
 - **Draw pile**: use the stock to draw cards; recycle the waste when the stock is empty. Choose draw 1 or draw 3 in the toolbar.
 
 ## Features
 
 - **Card game**: classic 7-column Klondike deal with stock/waste, 4 foundations, draw 1/3 toggle (default 3).
-- **Flexible foundations**: the first Aces claim foundation slots, letting you choose the left-to-right suit order.
-- **Controls**: click/tap select-then-destination, double-click to foundation, and <kbd>Escape</kbd> to cancel selection.
+- **Controls**: click/tap select-then-destination, double-click to foundation, <kbd>Escape</kbd> to cancel selection, and double-click to auto-place card.
 - **Undo, score, and timer**: undo any move, track your score and moves, and start a new game at any time.
 - **Saved progress**: your current game is saved in local storage, and lifetime statistics (wins, best time, fewest moves) are kept across games. Undoing a winning move also rolls back the win.
 - **Responsive**: supports touch dragging via long-press and includes dark-mode styling.

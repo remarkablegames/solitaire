@@ -154,7 +154,7 @@ function canMoveCards(
     return canStackOnTableau(card, tableau[tableau.length - 1]);
   }
 
-  if (source.kind === 'foundation' || cards.length !== 1) {
+  if (cards.length !== 1) {
     return false;
   }
 
@@ -162,6 +162,10 @@ function canMoveCards(
 
   if (!foundation) {
     return false;
+  }
+
+  if (source.kind === 'foundation' && foundation.cards.length === 0) {
+    return card.rank === 1;
   }
 
   if (foundation.suit === null) {
@@ -268,6 +272,21 @@ function recordWin(
   };
 }
 
+function getScoreDelta(
+  source: PlayablePileRef,
+  destination: Destination,
+): number {
+  if (destination.kind === 'foundation') {
+    return source.kind === 'foundation' ? 0 : 10;
+  }
+
+  if (source.kind === 'foundation') {
+    return -15;
+  }
+
+  return source.kind === 'waste' ? 5 : 0;
+}
+
 export function move(
   state: GameState,
   source: PlayablePileRef,
@@ -328,15 +347,23 @@ export function move(
     );
   }
 
-  let scoreDelta = 0;
+  if (source.kind === 'foundation' && destination.kind === 'foundation') {
+    const destinationSuit = state.foundations[destination.index].suit;
 
-  if (destination.kind === 'foundation') {
-    scoreDelta += 10;
-  } else if (source.kind === 'foundation') {
-    scoreDelta -= 15;
-  } else if (source.kind === 'waste') {
-    scoreDelta += 5;
+    foundations = foundations.map((foundation, index) => {
+      if (index === source.index) {
+        return { ...foundation, suit: destinationSuit };
+      }
+
+      if (index === destination.index) {
+        return { ...foundation, suit: movedCards[0].suit };
+      }
+
+      return foundation;
+    });
   }
+
+  const scoreDelta = getScoreDelta(source, destination);
 
   let status: GameStatus = state.status;
   let finishedAt = state.finishedAt;

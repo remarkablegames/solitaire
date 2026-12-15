@@ -354,6 +354,52 @@ describe('canMove', () => {
     ).toBe(false);
   });
 
+  it('lets a lone ace relocate to another foundation slot', () => {
+    const state = createTestState({
+      foundations: [
+        pile('hearts', [card('hearts', 1)]),
+        pile('spades'),
+        pile(null),
+        pile(null),
+      ],
+    });
+
+    expect(
+      canMove(state, { kind: 'foundation', index: 0 }, 0, {
+        kind: 'foundation',
+        index: 1,
+      }),
+    ).toBe(true);
+    expect(
+      canMove(state, { kind: 'foundation', index: 0 }, 0, {
+        kind: 'foundation',
+        index: 2,
+      }),
+    ).toBe(true);
+
+    const built = createTestState({
+      foundations: [
+        pile('hearts', [card('hearts', 1), card('hearts', 2)]),
+        pile(null),
+        pile(null),
+        pile(null),
+      ],
+    });
+
+    expect(
+      canMove(built, { kind: 'foundation', index: 0 }, 0, {
+        kind: 'foundation',
+        index: 1,
+      }),
+    ).toBe(false);
+    expect(
+      canMove(built, { kind: 'foundation', index: 0 }, 1, {
+        kind: 'foundation',
+        index: 1,
+      }),
+    ).toBe(false);
+  });
+
   it('moves foundation cards back to the tableau', () => {
     expect(
       canMove(state, { kind: 'foundation', index: 1 }, 1, {
@@ -641,6 +687,48 @@ describe('move', () => {
     expect(next.foundations[0]).toEqual(pile('spades', [card('spades', 1)]));
     expect(next.tableau[0]).toEqual([card('hearts', 3), card('spades', 2)]);
     expect(next.score).toBe(5);
+  });
+
+  it('relocates a lone ace between foundation slots without scoring', () => {
+    const state = createTestState({
+      foundations: [
+        pile('hearts', [card('hearts', 1)]),
+        pile('spades'),
+        pile(null),
+        pile(null),
+      ],
+      score: 20,
+    });
+
+    const swapped = move(
+      state,
+      { kind: 'foundation', index: 0 },
+      0,
+      { kind: 'foundation', index: 1 },
+      6000,
+    );
+
+    expect(swapped.foundations[0]).toEqual(pile('spades'));
+    expect(swapped.foundations[1]).toEqual(pile('hearts', [card('hearts', 1)]));
+    expect(swapped.score).toBe(20);
+    expect(swapped.moves).toBe(1);
+    expect(swapped.history).toHaveLength(1);
+
+    const restored = undo(swapped);
+
+    expect(restored.foundations).toEqual(state.foundations);
+    expect(restored.score).toBe(20);
+
+    const claimed = move(
+      state,
+      { kind: 'foundation', index: 0 },
+      0,
+      { kind: 'foundation', index: 2 },
+      7000,
+    );
+
+    expect(claimed.foundations[0]).toEqual(pile(null));
+    expect(claimed.foundations[2]).toEqual(pile('hearts', [card('hearts', 1)]));
   });
 
   it('never lets the score drop below zero', () => {

@@ -336,6 +336,35 @@ describe('Board', () => {
     expect(previews[0]).toBeVisible();
   });
 
+  it('highlights other foundation slots while dragging a lone ace', () => {
+    dndState.source = {
+      source: { kind: 'foundation', index: 0 },
+      cardIndex: 0,
+    };
+    const state = makeState({
+      foundations: [
+        pile('hearts', [card('hearts', 1)]),
+        pile('spades'),
+        pile(null),
+        pile(null),
+      ],
+    });
+    render(<Board {...makeProps(state)} />);
+
+    expect(
+      screen.getByRole('group', { name: 'Spades foundation' }),
+    ).toHaveClass('ring-1');
+    expect(
+      screen.getByRole('group', { name: 'Foundation slot 3' }),
+    ).toHaveClass('ring-1');
+    expect(
+      screen.getByRole('group', { name: 'Foundation slot 4' }),
+    ).toHaveClass('ring-1');
+    expect(
+      screen.getByRole('group', { name: 'Hearts foundation' }),
+    ).not.toHaveClass('ring-1');
+  });
+
   it('highlights valid tableau destinations while dragging the waste card', () => {
     dndState.source = {
       source: { kind: 'waste' },
