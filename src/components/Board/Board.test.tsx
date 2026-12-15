@@ -151,6 +151,9 @@ describe('Board', () => {
     await user.click(screen.getByRole('button', { name: '2 of hearts' }));
     expect(props.onCardClick).toHaveBeenCalledWith({ kind: 'waste' }, 0);
 
+    await user.dblClick(screen.getByRole('button', { name: '2 of hearts' }));
+    expect(props.onCardDoubleClick).toHaveBeenCalledWith({ kind: 'waste' }, 0);
+
     await user.click(screen.getByRole('button', { name: 'Ace of spades' }));
     expect(props.onCardClick).toHaveBeenCalledWith(
       { kind: 'foundation', suit: 'spades' },

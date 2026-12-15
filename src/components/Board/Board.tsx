@@ -196,6 +196,9 @@ function BoardContent({
             onWasteClick={() => {
               onCardClick({ kind: 'waste' }, state.waste.length - 1);
             }}
+            onWasteDoubleClick={() => {
+              onCardDoubleClick({ kind: 'waste' }, state.waste.length - 1);
+            }}
             stock={state.stock}
             waste={state.waste}
             wasteDragging={drag?.source.kind === 'waste'}

@@ -10,6 +10,7 @@ vi.mock('../DraggableCard', () => ({
     card,
     dragging,
     onClick,
+    onDoubleClick,
     selected,
   }: DraggableCardProps) => (
     <button
@@ -17,6 +18,7 @@ vi.mock('../DraggableCard', () => ({
       aria-pressed={selected}
       className={dragging ? 'dragging' : undefined}
       onClick={onClick}
+      onDoubleClick={onDoubleClick}
       type="button"
     />
   ),
@@ -63,6 +65,7 @@ function createProps() {
     wasteDragging: false,
     onStockClick: vi.fn(),
     onWasteClick: vi.fn(),
+    onWasteDoubleClick: vi.fn(),
   };
 }
 
@@ -189,5 +192,9 @@ describe('StockWaste', () => {
     await user.click(button);
 
     expect(props.onWasteClick).toHaveBeenCalledTimes(1);
+
+    await user.dblClick(button);
+
+    expect(props.onWasteDoubleClick).toHaveBeenCalledTimes(1);
   });
 });

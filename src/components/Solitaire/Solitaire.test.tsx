@@ -301,6 +301,24 @@ describe('Solitaire', () => {
     expectAnnouncement('Moved Ace of spades to Spades foundation');
   });
 
+  it('double-clicks the waste top card to its foundation', () => {
+    const state = makeState({
+      waste: [card('clubs', 2), card('hearts', 1)],
+    });
+    const { controller } = setup(state);
+
+    act(() => {
+      getBoard().onCardDoubleClick({ kind: 'waste' }, 1);
+    });
+
+    expect(controller.move).toHaveBeenCalledWith({ kind: 'waste' }, 1, {
+      kind: 'foundation',
+      suit: 'hearts',
+    });
+    expect(getBoard().selection).toBeNull();
+    expectAnnouncement('Moved Ace of hearts to Hearts foundation');
+  });
+
   it('ignores a double-click with no foundation move', () => {
     const state = makeState({
       tableau: [[card('spades', 2)], [], [], [], [], [], []],

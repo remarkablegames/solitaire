@@ -11,6 +11,7 @@ export interface StockWasteProps {
   wasteDragging: boolean;
   onStockClick: () => void;
   onWasteClick: () => void;
+  onWasteDoubleClick: () => void;
 }
 
 const PLACEHOLDER_CLASS =
@@ -24,6 +25,7 @@ export function StockWaste({
   wasteDragging,
   onStockClick,
   onWasteClick,
+  onWasteDoubleClick,
 }: StockWasteProps) {
   const stockCard = stock.at(-1);
   const visibleWaste = drawCount === 1 ? waste.slice(-1) : waste.slice(-3);
@@ -82,6 +84,7 @@ export function StockWaste({
                     cardIndex={cardIndex}
                     dragging={wasteDragging}
                     onClick={onWasteClick}
+                    onDoubleClick={onWasteDoubleClick}
                     selected={wasteSelected}
                     source={{ kind: 'waste' }}
                   />
