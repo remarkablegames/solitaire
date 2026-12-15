@@ -22,7 +22,6 @@ const { dndState } = vi.hoisted(() => ({
 
 vi.mock('@dnd-kit/react', () => ({
   DragDropProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
-  DragOverlay: ({ children }: { children: ReactNode }) => <>{children}</>,
   PointerSensor: {},
   useDragOperation: () => ({
     source: dndState.source ? { data: dndState.source } : null,
@@ -331,9 +330,7 @@ describe('Board', () => {
       screen.getByRole('group', { name: 'Foundation slot 3' }),
     ).not.toHaveClass('ring-1');
 
-    const previews = container.querySelectorAll('.shadow-2xl');
-    expect(previews).toHaveLength(1);
-    expect(previews[0]).toBeVisible();
+    expect(container.querySelectorAll('.shadow-2xl')).toHaveLength(0);
   });
 
   it('highlights other foundation slots while dragging a lone ace', () => {
@@ -382,7 +379,7 @@ describe('Board', () => {
     expect(
       screen.getByRole('group', { name: 'Tableau column 1' }),
     ).not.toHaveClass('ring-1');
-    expect(container.querySelectorAll('.shadow-2xl')).toHaveLength(1);
+    expect(container.querySelectorAll('.shadow-2xl')).toHaveLength(0);
   });
 
   it('dims tableau runs and previews every dragged card', () => {
@@ -406,10 +403,7 @@ describe('Board', () => {
       screen.getByRole('group', { name: 'Tableau column 2' }),
     ).not.toHaveClass('ring-1');
 
-    const previews = container.querySelectorAll('.shadow-2xl');
-    expect(previews).toHaveLength(2);
-    expect(previews[0]).not.toHaveStyle({ marginTop: '-105%' });
-    expect(previews[1]).toHaveStyle({ marginTop: '-105%' });
+    expect(container.querySelectorAll('.shadow-2xl')).toHaveLength(0);
   });
 
   it('marks the current drop target', () => {

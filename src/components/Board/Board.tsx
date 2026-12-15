@@ -1,6 +1,5 @@
 import {
   DragDropProvider,
-  DragOverlay,
   PointerSensor,
   useDragOperation,
   useDroppable,
@@ -13,9 +12,8 @@ import type {
   PlayablePileRef,
   Selection,
 } from 'src/types';
-import { canMove, createBoardDndHandlers, getPickUpCards } from 'src/utils';
+import { canMove, createBoardDndHandlers } from 'src/utils';
 
-import { Card } from '../Card';
 import { Foundation } from '../Foundation';
 import { StockWaste } from '../StockWaste';
 import { Tableau } from '../Tableau';
@@ -153,23 +151,6 @@ function DroppableTableau({
   );
 }
 
-function DragPreview({ state, drag }: { state: GameState; drag: DragData }) {
-  const cards = getPickUpCards(state, drag.source, drag.cardIndex);
-
-  return (
-    <div className="w-full">
-      {cards.map((card, index) => (
-        <Card
-          card={card}
-          className="shadow-2xl"
-          key={card.id}
-          style={index === 0 ? undefined : { marginTop: '-105%' }}
-        />
-      ))}
-    </div>
-  );
-}
-
 function BoardContent({
   state,
   selection,
@@ -238,10 +219,6 @@ function BoardContent({
           ))}
         </div>
       </div>
-
-      <DragOverlay dropAnimation={null}>
-        {drag ? <DragPreview drag={drag} state={state} /> : null}
-      </DragOverlay>
     </>
   );
 }

@@ -21,6 +21,11 @@ export function DraggableCard({
   });
 
   return (
-    <Card {...cardProps} dragging={dragging === true || isDragging} ref={ref} />
+    <Card
+      {...cardProps}
+      className="opacity-100"
+      dragging={dragging === true || isDragging}
+      ref={ref}
+    />
   );
 }
