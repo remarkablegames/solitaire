@@ -207,7 +207,9 @@ function BoardContent({
             wasteDragging={drag?.source.kind === 'waste'}
             wasteSelected={wasteSelected}
           />
+
           <div aria-hidden="true" />
+
           {FOUNDATION_SLOTS.map(({ id, index }) => (
             <DroppableFoundation
               drag={drag}
@@ -239,7 +241,7 @@ function BoardContent({
         </div>
       </div>
 
-      <DragOverlay dropAnimation={null}>
+      <DragOverlay>
         {drag ? <DragPreview drag={drag} state={state} /> : null}
       </DragOverlay>
     </>
