@@ -26,7 +26,8 @@ export function StockWaste({
   onWasteClick,
 }: StockWasteProps) {
   const stockCard = stock.at(-1);
-  const wasteCard = waste.at(-1);
+  const visibleWaste = drawCount === 1 ? waste.slice(-1) : waste.slice(-3);
+  const firstVisibleIndex = waste.length - visibleWaste.length;
   const drawLabel = `Draw ${String(drawCount)} ${
     drawCount === 1 ? 'card' : 'cards'
   } (${String(stock.length)} remaining)`;
@@ -41,13 +42,15 @@ export function StockWaste({
           <Card card={stockCard} label={drawLabel} onClick={onStockClick} />
         ) : (
           <button
-            aria-label={wasteCard ? recycleLabel : 'Stock and waste are empty'}
+            aria-label={
+              waste.length > 0 ? recycleLabel : 'Stock and waste are empty'
+            }
             className={`${PLACEHOLDER_CLASS} ${
-              wasteCard
+              waste.length > 0
                 ? 'cursor-pointer hover:border-emerald-100/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300'
                 : 'cursor-default'
             }`}
-            disabled={!wasteCard}
+            disabled={waste.length === 0}
             onClick={onStockClick}
             type="button"
           >
@@ -56,16 +59,38 @@ export function StockWaste({
         )}
       </div>
 
-      <div aria-label="Waste pile" role="group">
-        {wasteCard ? (
-          <DraggableCard
-            card={wasteCard}
-            cardIndex={waste.length - 1}
-            dragging={wasteDragging}
-            onClick={onWasteClick}
-            selected={wasteSelected}
-            source={{ kind: 'waste' }}
-          />
+      <div
+        aria-label="Waste pile"
+        className="relative aspect-[5/7] w-full"
+        role="group"
+      >
+        {visibleWaste.length > 0 ? (
+          visibleWaste.map((card, index) => {
+            const cardIndex = firstVisibleIndex + index;
+            const style =
+              index === 0 ? undefined : { left: `${String(index * 25)}%` };
+
+            return (
+              <div
+                className="absolute top-0 w-full"
+                key={card.id}
+                style={style}
+              >
+                {cardIndex === waste.length - 1 ? (
+                  <DraggableCard
+                    card={card}
+                    cardIndex={cardIndex}
+                    dragging={wasteDragging}
+                    onClick={onWasteClick}
+                    selected={wasteSelected}
+                    source={{ kind: 'waste' }}
+                  />
+                ) : (
+                  <Card card={card} />
+                )}
+              </div>
+            );
+          })
         ) : (
           <div aria-hidden="true" className={PLACEHOLDER_CLASS}>
             <span>♦</span>

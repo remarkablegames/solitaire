@@ -36,6 +36,24 @@ const wasteCard: CardModel = {
   faceUp: true,
 };
 
+const secondWasteCard: CardModel = {
+  ...wasteCard,
+  id: 'hearts-3',
+  rank: 3,
+};
+
+const thirdWasteCard: CardModel = {
+  ...wasteCard,
+  id: 'hearts-4',
+  rank: 4,
+};
+
+const fourthWasteCard: CardModel = {
+  ...wasteCard,
+  id: 'hearts-5',
+  rank: 5,
+};
+
 function createProps() {
   return {
     stock: [stockTop],
@@ -92,7 +110,7 @@ describe('StockWaste', () => {
     await user.click(recycleButton);
     expect(props.onStockClick).toHaveBeenCalledTimes(1);
 
-    rerender(<StockWaste {...props} waste={[wasteCard, wasteCard]} />);
+    rerender(<StockWaste {...props} waste={[wasteCard, secondWasteCard]} />);
 
     expect(
       screen.getByRole('button', {
@@ -119,18 +137,50 @@ describe('StockWaste', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('fans the last three waste cards when drawing three', () => {
+    const props = {
+      ...createProps(),
+      waste: [wasteCard, secondWasteCard, thirdWasteCard, fourthWasteCard],
+    };
+    render(<StockWaste {...props} />);
+
+    const wastePile = screen.getByRole('group', { name: 'Waste pile' });
+    expect(wastePile.children).toHaveLength(3);
+    expect(screen.getAllByRole('button', { name: /^draggable/ })).toHaveLength(
+      1,
+    );
+    expect(
+      screen.getByRole('button', { name: 'draggable hearts-5' }),
+    ).toBeVisible();
+  });
+
+  it('shows only the top waste card when drawing one', () => {
+    const props = {
+      ...createProps(),
+      drawCount: 1 as const,
+      waste: [wasteCard, secondWasteCard, thirdWasteCard],
+    };
+    render(<StockWaste {...props} />);
+
+    const wastePile = screen.getByRole('group', { name: 'Waste pile' });
+    expect(wastePile.children).toHaveLength(1);
+    expect(
+      screen.getByRole('button', { name: 'draggable hearts-4' }),
+    ).toBeVisible();
+  });
+
   it('renders and interacts with the top waste card', async () => {
     const user = userEvent.setup();
     const props = {
       ...createProps(),
-      waste: [wasteCard, wasteCard],
+      waste: [wasteCard, secondWasteCard],
       wasteDragging: true,
       wasteSelected: true,
     };
     render(<StockWaste {...props} />);
 
     const button = screen.getByRole('button', {
-      name: 'draggable hearts-2',
+      name: 'draggable hearts-3',
     });
     expect(button).toBeVisible();
     expect(button).toHaveAttribute('aria-pressed', 'true');
