@@ -41,6 +41,8 @@ Or download for desktop:
 
 ### Sounds
 
+- [Computer Mouse Click](https://pixabay.com/sound-effects/film-special-effects-computer-mouse-click-352734/)
+- [Mouse click](https://pixabay.com/sound-effects/film-special-effects-mouse-click-290204/)
 - [Placing playing card](https://pixabay.com/sound-effects/film-special-effects-placing-playing-card-522514/)
 - [Taking playing card - 2](https://pixabay.com/sound-effects/film-special-effects-taking-playing-card-2-522516/)
 - [Taking playing card 3](https://pixabay.com/sound-effects/film-special-effects-taking-playing-card-3-522513/)
