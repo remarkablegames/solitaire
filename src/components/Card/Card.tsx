@@ -50,7 +50,7 @@ function CardFace({ card }: { card: CardModel }) {
         <span className="leading-none">{suit}</span>
       </span>
 
-      <span className="absolute inset-0 grid place-items-center text-xl sm:text-3xl md:text-4xl">
+      <span className="absolute inset-0 hidden place-items-center sm:grid sm:text-2xl md:text-4xl">
         {suit}
       </span>
 
