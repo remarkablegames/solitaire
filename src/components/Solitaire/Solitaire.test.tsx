@@ -80,10 +80,13 @@ function createController(
   return {
     state,
     elapsedSeconds: 0,
+    canAutoFinish: false,
+    isAutoFinishing: false,
     newGame: vi.fn(),
     draw: vi.fn(),
     move: vi.fn(),
     undo: vi.fn(),
+    autoFinish: vi.fn(),
     ...overrides,
   };
 }
@@ -515,6 +518,58 @@ describe('Solitaire', () => {
     expect(controller.newGame).toHaveBeenLastCalledWith(1);
     expect(getBoard().selection).toBeNull();
     expectAnnouncement('New game started');
+  });
+
+  it('auto finishes the game when available', async () => {
+    const user = userEvent.setup();
+    const state = makeState({
+      tableau: [[card('spades', 6)], [], [], [], [], [], []],
+    });
+    const { controller } = setup(state, { canAutoFinish: true });
+
+    act(() => {
+      getBoard().onCardClick({ kind: 'tableau', index: 0 }, 0);
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Auto Finish' }));
+
+    expect(controller.autoFinish).toHaveBeenCalledTimes(1);
+    expect(getBoard().selection).toBeNull();
+    expectAnnouncement('Auto-finishing the game');
+  });
+
+  it('inerts the board while auto finish runs', () => {
+    const { controller, rerender } = setup(makeState(), {
+      isAutoFinishing: true,
+    });
+
+    expect(
+      screen.getByRole('group', { name: 'Game board' }).closest('[inert]'),
+    ).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Finishing...' })).toBeDisabled();
+
+    controller.isAutoFinishing = false;
+    rerender(<Solitaire />);
+
+    expect(
+      screen.getByRole('group', { name: 'Game board' }).closest('[inert]'),
+    ).toBeNull();
+  });
+
+  it('waits for auto finish before showing the win dialog', () => {
+    const wonState = makeState({ status: 'won' });
+    const { controller, rerender } = setup(wonState, {
+      isAutoFinishing: true,
+    });
+
+    expect(
+      screen.queryByRole('dialog', { name: 'You win!' }),
+    ).not.toBeInTheDocument();
+
+    controller.isAutoFinishing = false;
+    rerender(<Solitaire />);
+
+    expect(screen.getByRole('dialog', { name: 'You win!' })).toBeVisible();
   });
 
   it('handles drag start and valid drops', () => {

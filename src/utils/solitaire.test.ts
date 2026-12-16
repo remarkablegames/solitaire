@@ -1,4 +1,5 @@
 import type {
+  AutoFinishMove,
   Card,
   FoundationPile,
   Foundations,
@@ -9,12 +10,15 @@ import type {
 
 import { RANKS } from './deck';
 import {
+  autoFinish,
+  canAutoFinish,
   canMove,
   canStackOnFoundation,
   canStackOnTableau,
   createGame,
   draw,
   gameReducer,
+  getAutoFinishMoves,
   getFoundationMove,
   getPickUpCards,
   isWon,
@@ -995,6 +999,171 @@ describe('undo', () => {
   });
 });
 
+describe('auto finish', () => {
+  function wasteFinishState(): GameState {
+    return createTestState({
+      waste: [card('spades', 13)],
+      foundations: [
+        pile('clubs', fullSuit('clubs')),
+        pile('diamonds', fullSuit('diamonds')),
+        pile('hearts', fullSuit('hearts')),
+        pile('spades', fullSuit('spades').slice(0, 12)),
+      ],
+      startedAt: 1000,
+    });
+  }
+
+  it('flies the waste top home first', () => {
+    const state = wasteFinishState();
+
+    expect(getAutoFinishMoves(state)).toEqual([
+      {
+        source: { kind: 'waste' },
+        cardIndex: 0,
+        destination: { kind: 'foundation', index: 3 },
+      },
+    ]);
+    expect(canAutoFinish(state)).toBe(true);
+
+    const finished = autoFinish(state, getAutoFinishMoves(state) ?? [], 11_000);
+
+    expect(finished.status).toBe('won');
+    expect(finished.moves).toBe(1);
+    expect(finished.score).toBe(10);
+    expect(finished.finishedAt).toBe(11_000);
+    expect(finished.history).toHaveLength(1);
+    expect(finished.stats).toEqual({
+      gamesWon: 1,
+      bestTimeSeconds: 10,
+      fewestMoves: 1,
+    });
+  });
+
+  it('cascades through the tableau and back to the waste', () => {
+    const state = createTestState({
+      foundations: [
+        pile('clubs', fullSuit('clubs')),
+        pile('diamonds', fullSuit('diamonds')),
+        pile('hearts', [card('hearts', 1)]),
+        pile('spades', fullSuit('spades')),
+      ],
+      tableau: [
+        [...fullSuit('hearts').slice(3).reverse(), card('hearts', 2)],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+      ],
+      waste: [card('hearts', 3)],
+      startedAt: 1000,
+    });
+    const moves = getAutoFinishMoves(state);
+
+    expect(moves).toHaveLength(12);
+    expect(moves?.[0]).toEqual({
+      source: { kind: 'tableau', index: 0 },
+      cardIndex: 10,
+      destination: { kind: 'foundation', index: 2 },
+    });
+    expect(moves?.[1]).toEqual({
+      source: { kind: 'waste' },
+      cardIndex: 0,
+      destination: { kind: 'foundation', index: 2 },
+    });
+
+    const finished = autoFinish(state, moves ?? [], 11_000);
+
+    expect(finished.status).toBe('won');
+    expect(finished.moves).toBe(12);
+    expect(finished.score).toBe(120);
+    expect(finished.history).toHaveLength(1);
+    expect(finished.stats.fewestMoves).toBe(12);
+  });
+
+  it('awards flip bonuses while clearing the board', () => {
+    const state = createTestState({
+      foundations: [
+        pile('clubs', fullSuit('clubs')),
+        pile('diamonds', fullSuit('diamonds')),
+        pile('hearts', fullSuit('hearts')),
+        pile('spades', fullSuit('spades').slice(0, 11)),
+      ],
+      tableau: [
+        [card('spades', 13, false), card('spades', 12)],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+      ],
+      startedAt: 1000,
+    });
+    const moves = getAutoFinishMoves(state);
+
+    expect(moves).toHaveLength(2);
+
+    const finished = autoFinish(state, moves ?? [], 5000);
+
+    expect(finished.status).toBe('won');
+    expect(finished.moves).toBe(2);
+    expect(finished.score).toBe(25);
+  });
+
+  it('refuses to finish with a stock or a won game', () => {
+    const state = wasteFinishState();
+    const withStock = {
+      ...state,
+      stock: [card('clubs', 2, false)],
+    };
+
+    expect(getAutoFinishMoves(withStock)).toBeNull();
+    expect(getAutoFinishMoves({ ...state, status: 'won' })).toBeNull();
+    expect(canAutoFinish(withStock)).toBe(false);
+  });
+
+  it('needs a legal plan that clears every card', () => {
+    const blocked = createTestState({
+      tableau: [[card('hearts', 5)], [], [], [], [], [], []],
+    });
+    const partial = createTestState({
+      foundations: [
+        pile('clubs', [card('clubs', 1)]),
+        pile(null),
+        pile(null),
+        pile(null),
+      ],
+      tableau: [[card('clubs', 2)], [], [], [], [], [], []],
+    });
+
+    expect(getAutoFinishMoves(blocked)).toBeNull();
+    expect(getAutoFinishMoves(partial)).toBeNull();
+    expect(canAutoFinish(blocked)).toBe(false);
+    expect(canAutoFinish(partial)).toBe(false);
+  });
+
+  it('skips invalid moves and snapshots only the first successful one', () => {
+    const state = wasteFinishState();
+    const invalid: AutoFinishMove = {
+      source: { kind: 'waste' },
+      cardIndex: 5,
+      destination: { kind: 'foundation', index: 3 },
+    };
+
+    const finished = autoFinish(
+      state,
+      [invalid, ...(getAutoFinishMoves(state) ?? [])],
+      11_000,
+    );
+
+    expect(finished.status).toBe('won');
+    expect(finished.moves).toBe(1);
+    expect(finished.history).toHaveLength(1);
+  });
+});
+
 describe('gameReducer', () => {
   it('starts a new game', () => {
     const state = createTestState();
@@ -1024,5 +1193,46 @@ describe('gameReducer', () => {
     expect(moved.moves).toBe(2);
 
     expect(gameReducer(moved, { type: 'undo' })).toEqual(drawn);
+  });
+
+  it('applies an auto finish action', () => {
+    const state = createTestState({
+      waste: [card('spades', 13)],
+      foundations: [
+        pile('clubs', fullSuit('clubs')),
+        pile('diamonds', fullSuit('diamonds')),
+        pile('hearts', fullSuit('hearts')),
+        pile('spades', fullSuit('spades').slice(0, 12)),
+      ],
+    });
+    const moves = getAutoFinishMoves(state) ?? [];
+
+    const finished = gameReducer(state, {
+      type: 'auto-finish',
+      moves,
+      now: 5000,
+    });
+
+    expect(finished.status).toBe('won');
+    expect(finished.moves).toBe(1);
+    expect(finished.history).toHaveLength(1);
+  });
+
+  it('can skip history for a move', () => {
+    const state = createTestState({
+      tableau: [[card('spades', 1)], [], [], [], [], [], []],
+    });
+
+    const moved = gameReducer(state, {
+      type: 'move',
+      source: { kind: 'tableau', index: 0 },
+      cardIndex: 0,
+      destination: { kind: 'foundation', index: 0 },
+      now: 1000,
+      recordHistory: false,
+    });
+
+    expect(moved.foundations[0]).toEqual(pile('spades', [card('spades', 1)]));
+    expect(moved.history).toEqual([]);
   });
 });

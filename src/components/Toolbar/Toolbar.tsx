@@ -7,13 +7,19 @@ export interface ToolbarProps {
   moves: number;
   score: number;
   canUndo: boolean;
+  canAutoFinish: boolean;
+  isAutoFinishing: boolean;
   onNewGame: () => void;
   onUndo: () => void;
   onDrawCountChange: (drawCount: DrawCount) => void;
+  onAutoFinish: () => void;
 }
 
 const BUTTON_CLASS =
   'cursor-pointer rounded-md bg-white/10 px-3 py-2 text-sm font-semibold text-emerald-50 ring-1 ring-white/20 transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white/10';
+
+const AUTO_FINISH_BUTTON_CLASS =
+  'cursor-pointer rounded-md bg-amber-300 px-3 py-2 text-sm font-semibold text-emerald-950 ring-1 ring-amber-200 transition-colors hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-amber-300';
 
 export function Toolbar({
   drawCount,
@@ -21,9 +27,12 @@ export function Toolbar({
   moves,
   score,
   canUndo,
+  canAutoFinish,
+  isAutoFinishing,
   onNewGame,
   onUndo,
   onDrawCountChange,
+  onAutoFinish,
 }: ToolbarProps) {
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl bg-emerald-950/40 p-2 ring-1 ring-white/10 sm:gap-3 sm:p-3">
@@ -38,6 +47,17 @@ export function Toolbar({
       >
         Undo
       </button>
+
+      {canAutoFinish || isAutoFinishing ? (
+        <button
+          className={AUTO_FINISH_BUTTON_CLASS}
+          disabled={isAutoFinishing}
+          onClick={onAutoFinish}
+          type="button"
+        >
+          {isAutoFinishing ? 'Finishing...' : 'Auto Finish'}
+        </button>
+      ) : null}
 
       <label className="flex items-center gap-2 px-1 text-sm font-medium text-emerald-50">
         Draw

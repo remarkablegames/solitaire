@@ -12,11 +12,13 @@ vi.mock('../DraggableCard', () => ({
     onClick,
     onDoubleClick,
     selected,
+    viewTransitionName,
   }: DraggableCardProps) => (
     <button
       aria-label={`draggable ${card.id}`}
       aria-pressed={selected}
       className={dragging ? 'dragging' : undefined}
+      data-view-transition-name={viewTransitionName}
       onClick={onClick}
       onDoubleClick={onDoubleClick}
       type="button"
@@ -152,9 +154,14 @@ describe('StockWaste', () => {
     expect(screen.getAllByRole('button', { name: /^draggable/ })).toHaveLength(
       1,
     );
-    expect(
-      screen.getByRole('button', { name: 'draggable hearts-5' }),
-    ).toBeVisible();
+    const topWasteCard = screen.getByRole('button', {
+      name: 'draggable hearts-5',
+    });
+    expect(topWasteCard).toBeVisible();
+    expect(topWasteCard).toHaveAttribute(
+      'data-view-transition-name',
+      'card-hearts-5',
+    );
   });
 
   it('shows only the top waste card when drawing one', () => {

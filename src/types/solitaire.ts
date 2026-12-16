@@ -71,6 +71,12 @@ export interface GameState extends GameSnapshot {
   history: GameSnapshot[];
 }
 
+export interface AutoFinishMove {
+  source: PlayablePileRef;
+  cardIndex: number;
+  destination: FoundationPileRef;
+}
+
 export interface DragData {
   source: PlayablePileRef;
   cardIndex: number;

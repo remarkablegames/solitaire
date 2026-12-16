@@ -50,11 +50,22 @@ function getMoveDescription(cards: Card[], destination: Destination): string {
 }
 
 export function Solitaire() {
-  const { state, elapsedSeconds, newGame, draw, move, undo } = useSolitaire();
+  const {
+    state,
+    elapsedSeconds,
+    canAutoFinish,
+    isAutoFinishing,
+    newGame,
+    draw,
+    move,
+    undo,
+    autoFinish,
+  } = useSolitaire();
   const [selection, setSelection] = useState<Selection | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const [winDismissed, setWinDismissed] = useState(false);
-  const showWinDialog = state.status === 'won' && !winDismissed;
+  const showWinDialog =
+    state.status === 'won' && !winDismissed && !isAutoFinishing;
 
   useEffect(() => {
     if (!selection) {
@@ -171,6 +182,13 @@ export function Solitaire() {
     setAnnouncement('Undid last move');
   }
 
+  function handleAutoFinish() {
+    setSelection(null);
+    setWinDismissed(false);
+    setAnnouncement('Auto-finishing the game');
+    autoFinish();
+  }
+
   function handleDrop(drag: DragData, destination: Destination) {
     if (!canMove(state, drag.source, drag.cardIndex, destination)) {
       return;
@@ -192,10 +210,13 @@ export function Solitaire() {
         inert={showWinDialog}
       >
         <Toolbar
+          canAutoFinish={canAutoFinish}
           canUndo={state.history.length > 0}
           drawCount={state.drawCount}
           elapsedSeconds={elapsedSeconds}
+          isAutoFinishing={isAutoFinishing}
           moves={state.moves}
+          onAutoFinish={handleAutoFinish}
           onDrawCountChange={startNewGame}
           onNewGame={() => {
             startNewGame(state.drawCount);
@@ -204,7 +225,10 @@ export function Solitaire() {
           score={state.score}
         />
 
-        <div className="flex-1 rounded-2xl bg-emerald-950/25 p-2 ring-1 ring-white/10 sm:p-4">
+        <div
+          className="flex-1 rounded-2xl bg-emerald-950/25 p-2 ring-1 ring-white/10 sm:p-4"
+          inert={isAutoFinishing}
+        >
           <Board
             onCardClick={handleCardClick}
             onCardDoubleClick={handleCardDoubleClick}

@@ -1,4 +1,5 @@
 import type {
+  AutoFinishMove,
   Card,
   Destination,
   DrawCount,
@@ -29,7 +30,9 @@ export type GameAction =
       cardIndex: number;
       destination: Destination;
       now: number;
+      recordHistory?: boolean;
     }
+  | { type: 'auto-finish'; moves: AutoFinishMove[]; now: number }
   | { type: 'undo' };
 
 function createFoundations(): Foundations {
@@ -235,6 +238,111 @@ export function isWon(foundations: Foundations): boolean {
   );
 }
 
+function getNextAutoFinishMove(state: GameState): AutoFinishMove | null {
+  const wasteCardIndex = state.waste.length - 1;
+
+  if (wasteCardIndex >= 0) {
+    const destination = getFoundationMove(
+      state,
+      { kind: 'waste' },
+      wasteCardIndex,
+    );
+
+    if (destination?.kind === 'foundation') {
+      return {
+        source: { kind: 'waste' },
+        cardIndex: wasteCardIndex,
+        destination,
+      };
+    }
+  }
+
+  for (let index = 0; index < state.tableau.length; index += 1) {
+    const column = state.tableau[index];
+    const cardIndex = column.length - 1;
+
+    if (cardIndex < 0) {
+      continue;
+    }
+
+    const destination = getFoundationMove(
+      state,
+      { kind: 'tableau', index },
+      cardIndex,
+    );
+
+    if (destination?.kind === 'foundation') {
+      return {
+        source: { kind: 'tableau', index },
+        cardIndex,
+        destination,
+      };
+    }
+  }
+
+  return null;
+}
+
+export function getAutoFinishMoves(state: GameState): AutoFinishMove[] | null {
+  if (state.stock.length > 0 || state.status === 'won') {
+    return null;
+  }
+
+  let simulated = state;
+  const moves: AutoFinishMove[] = [];
+
+  for (;;) {
+    const next = getNextAutoFinishMove(simulated);
+
+    if (!next) {
+      break;
+    }
+
+    simulated = move(
+      simulated,
+      next.source,
+      next.cardIndex,
+      next.destination,
+      0,
+      false,
+    );
+    moves.push(next);
+  }
+
+  return moves.length > 0 && isWon(simulated.foundations) ? moves : null;
+}
+
+export function canAutoFinish(state: GameState): boolean {
+  return getAutoFinishMoves(state) !== null;
+}
+
+export function autoFinish(
+  state: GameState,
+  moves: AutoFinishMove[],
+  now: number,
+): GameState {
+  let current = state;
+  let recordedHistory = false;
+
+  for (const autoMove of moves) {
+    const next = move(
+      current,
+      autoMove.source,
+      autoMove.cardIndex,
+      autoMove.destination,
+      now,
+      !recordedHistory,
+    );
+
+    if (next !== current) {
+      current = next;
+      recordedHistory = true;
+    }
+  }
+
+  return current;
+}
+
 function createSnapshot(state: GameState): GameSnapshot {
   return {
     stock: state.stock,
@@ -293,6 +401,7 @@ export function move(
   cardIndex: number,
   destination: Destination,
   now: number,
+  recordHistory = true,
 ): GameState {
   const cards = getPickUpCards(state, source, cardIndex);
 
@@ -386,7 +495,9 @@ export function move(
     startedAt,
     finishedAt,
     stats,
-    history: [...state.history, createSnapshot(state)],
+    history: recordHistory
+      ? [...state.history, createSnapshot(state)]
+      : state.history,
   };
 }
 
@@ -456,7 +567,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         action.cardIndex,
         action.destination,
         action.now,
+        action.recordHistory,
       );
+    case 'auto-finish':
+      return autoFinish(state, action.moves, action.now);
     case 'undo':
       return undo(state);
   }

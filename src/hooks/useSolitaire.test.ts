@@ -322,6 +322,365 @@ describe('game persistence', () => {
   });
 });
 
+interface TransitionDocument {
+  startViewTransition?: (callback: () => void) => ViewTransition;
+}
+
+const transitionDocument = document as unknown as TransitionDocument;
+
+function fullSuit(suit: Suit): CardModel[] {
+  return Array.from({ length: 13 }, (_, index) => card(suit, index + 1));
+}
+
+function createFinishableState(): GameState {
+  return {
+    ...createGame(1),
+    stock: [],
+    waste: [],
+    foundations: [
+      pile('clubs', fullSuit('clubs')),
+      pile('diamonds', fullSuit('diamonds')),
+      pile('hearts', fullSuit('hearts')),
+      pile('spades', fullSuit('spades').slice(0, 10)),
+    ],
+    tableau: [
+      [card('spades', 13), card('spades', 12), card('spades', 11)],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+    ],
+    startedAt: 1000,
+  };
+}
+
+function seedFinishableGame() {
+  localStorage.setItem(STORAGE_KEY, storedGame(createFinishableState()));
+}
+
+function createTransition() {
+  const skipTransition = vi.fn();
+  const transition = {
+    finished: new Promise<void>(() => {
+      // Keep the transition pending until a test ends it.
+    }),
+    skipTransition,
+  } as unknown as ViewTransition;
+
+  return { transition, skipTransition };
+}
+
+describe('auto finish', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(10_000);
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    delete transitionDocument.startViewTransition;
+  });
+
+  it('flies the cards home in stages and freezes the clock', () => {
+    seedFinishableGame();
+    const { result } = renderHook(() => useSolitaire());
+
+    expect(result.current.canAutoFinish).toBe(true);
+    expect(result.current.elapsedSeconds).toBe(9);
+
+    act(() => {
+      result.current.autoFinish();
+    });
+
+    expect(result.current.isAutoFinishing).toBe(true);
+    expect(result.current.canAutoFinish).toBe(false);
+    expect(result.current.elapsedSeconds).toBe(9);
+
+    act(() => {
+      vi.advanceTimersByTime(140);
+    });
+
+    expect(result.current.state.moves).toBe(2);
+    expect(result.current.elapsedSeconds).toBe(9);
+
+    act(() => {
+      vi.advanceTimersByTime(140);
+    });
+
+    expect(result.current.state.status).toBe('won');
+    expect(result.current.state.moves).toBe(3);
+    expect(result.current.state.score).toBe(30);
+    expect(result.current.state.history).toHaveLength(1);
+    expect(result.current.state.stats).toEqual({
+      gamesWon: 1,
+      bestTimeSeconds: 9,
+      fewestMoves: 3,
+    });
+    expect(result.current.isAutoFinishing).toBe(true);
+
+    act(() => {
+      vi.advanceTimersByTime(449);
+    });
+
+    expect(result.current.isAutoFinishing).toBe(true);
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+
+    expect(result.current.isAutoFinishing).toBe(false);
+    expect(result.current.canAutoFinish).toBe(false);
+    expect(result.current.elapsedSeconds).toBe(9);
+  });
+
+  it('finishes instantly when reduced motion is preferred', () => {
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }));
+    seedFinishableGame();
+    const { result } = renderHook(() => useSolitaire());
+
+    act(() => {
+      result.current.autoFinish();
+    });
+
+    expect(result.current.isAutoFinishing).toBe(false);
+    expect(result.current.state.status).toBe('won');
+    expect(result.current.state.moves).toBe(3);
+    expect(result.current.state.score).toBe(30);
+    expect(result.current.state.history).toHaveLength(1);
+    expect(result.current.state.finishedAt).toBe(10_000);
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(result.current.state.moves).toBe(3);
+  });
+
+  it('does nothing without a finish plan', () => {
+    const { result } = renderHook(() => useSolitaire());
+    const state = result.current.state;
+
+    act(() => {
+      result.current.autoFinish();
+    });
+
+    expect(result.current.state).toBe(state);
+    expect(result.current.isAutoFinishing).toBe(false);
+  });
+
+  it('ignores play actions while the cards are flying', () => {
+    seedFinishableGame();
+    const { result } = renderHook(() => useSolitaire());
+
+    act(() => {
+      result.current.autoFinish();
+    });
+    act(() => {
+      vi.advanceTimersByTime(140);
+    });
+
+    const state = result.current.state;
+
+    act(() => {
+      result.current.autoFinish();
+      result.current.draw();
+      result.current.move({ kind: 'tableau', index: 0 }, 2, {
+        kind: 'foundation',
+        index: 3,
+      });
+    });
+
+    expect(result.current.state).toBe(state);
+    expect(result.current.isAutoFinishing).toBe(true);
+  });
+
+  it('cancels the run when undoing or starting a new game', () => {
+    seedFinishableGame();
+    const { result } = renderHook(() => useSolitaire());
+
+    act(() => {
+      result.current.autoFinish();
+    });
+    act(() => {
+      vi.advanceTimersByTime(140);
+    });
+
+    expect(result.current.state.moves).toBe(2);
+
+    act(() => {
+      result.current.undo();
+    });
+
+    expect(result.current.isAutoFinishing).toBe(false);
+    expect(result.current.state.moves).toBe(0);
+    expect(result.current.state.foundations[3].cards).toHaveLength(10);
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(result.current.state.moves).toBe(0);
+
+    act(() => {
+      result.current.autoFinish();
+    });
+    act(() => {
+      vi.advanceTimersByTime(140);
+    });
+
+    act(() => {
+      result.current.newGame(1);
+    });
+
+    expect(result.current.isAutoFinishing).toBe(false);
+    expect(result.current.state.moves).toBe(0);
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(result.current.state.moves).toBe(0);
+  });
+
+  it('uses the view transition API and clears finished transitions', async () => {
+    let resolveTransition: () => void = () => {
+      // Replaced below.
+    };
+    const finished = new Promise<void>((resolve) => {
+      resolveTransition = resolve;
+    });
+    const skipTransition = vi.fn();
+    const transition = {
+      finished,
+      skipTransition,
+    } as unknown as ViewTransition;
+    const startViewTransition = vi.fn((callback: () => void) => {
+      callback();
+      return transition;
+    });
+    transitionDocument.startViewTransition = startViewTransition;
+    seedFinishableGame();
+    const { result } = renderHook(() => useSolitaire());
+
+    act(() => {
+      result.current.autoFinish();
+    });
+    act(() => {
+      vi.advanceTimersByTime(0);
+    });
+
+    expect(startViewTransition).toHaveBeenCalledTimes(1);
+    expect(result.current.state.moves).toBe(1);
+
+    await act(async () => {
+      resolveTransition();
+      await finished;
+    });
+
+    act(() => {
+      result.current.undo();
+    });
+
+    expect(skipTransition).not.toHaveBeenCalled();
+  });
+
+  it('keeps tracking the newest transition when an older one finishes', async () => {
+    let resolveFirst: () => void = () => {
+      // Replaced below.
+    };
+    const firstFinished = new Promise<void>((resolve) => {
+      resolveFirst = resolve;
+    });
+    const skipFirst = vi.fn();
+    const first = {
+      finished: firstFinished,
+      skipTransition: skipFirst,
+    } as unknown as ViewTransition;
+    const newest = createTransition();
+    const transitions = [first, newest.transition];
+    let index = 0;
+    transitionDocument.startViewTransition = vi.fn((callback: () => void) => {
+      callback();
+      const transition = transitions[index];
+      index += 1;
+      return transition;
+    });
+    seedFinishableGame();
+    const { result } = renderHook(() => useSolitaire());
+
+    act(() => {
+      result.current.autoFinish();
+    });
+    act(() => {
+      vi.advanceTimersByTime(0);
+    });
+    act(() => {
+      vi.advanceTimersByTime(140);
+    });
+
+    expect(index).toBe(2);
+
+    await act(async () => {
+      resolveFirst();
+      await firstFinished;
+    });
+
+    act(() => {
+      result.current.undo();
+    });
+
+    expect(skipFirst).not.toHaveBeenCalled();
+    expect(newest.skipTransition).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips an active view transition when cancelling or unmounting', () => {
+    const { transition, skipTransition } = createTransition();
+    const startViewTransition = vi.fn((callback: () => void) => {
+      callback();
+      return transition;
+    });
+    transitionDocument.startViewTransition = startViewTransition;
+    seedFinishableGame();
+    const { result, unmount } = renderHook(() => useSolitaire());
+
+    act(() => {
+      result.current.autoFinish();
+    });
+    act(() => {
+      vi.advanceTimersByTime(0);
+    });
+
+    act(() => {
+      result.current.undo();
+    });
+
+    expect(skipTransition).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      result.current.autoFinish();
+    });
+    act(() => {
+      vi.advanceTimersByTime(0);
+    });
+
+    unmount();
+
+    expect(skipTransition).toHaveBeenCalledTimes(2);
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(startViewTransition).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('useSolitaire', () => {
   beforeEach(() => {
     localStorage.clear();

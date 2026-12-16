@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import type {
   Destination,
   DrawCount,
@@ -10,11 +10,21 @@ import type {
   PlayablePileRef,
   Suit,
 } from 'src/types';
-import { createGame, gameReducer } from 'src/utils';
+import {
+  canAutoFinish,
+  createGame,
+  gameReducer,
+  getAutoFinishMoves,
+  prefersReducedMotion,
+  runViewTransition,
+} from 'src/utils';
 
 import { useElapsedSeconds } from './useElapsedSeconds';
 
 export const STORAGE_KEY = 'org.remarkablegames.solitaire';
+
+const AUTO_FINISH_STEP_MS = 140;
+const AUTO_FINISH_WIN_DELAY_MS = 450;
 
 interface StoredGame {
   version: 1;
@@ -24,6 +34,8 @@ interface StoredGame {
 export interface SolitaireController {
   state: GameState;
   elapsedSeconds: number;
+  canAutoFinish: boolean;
+  isAutoFinishing: boolean;
   newGame: (drawCount: DrawCount) => void;
   draw: () => void;
   move: (
@@ -32,6 +44,7 @@ export interface SolitaireController {
     destination: Destination,
   ) => void;
   undo: () => void;
+  autoFinish: () => void;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -153,25 +166,135 @@ export function saveGame(state: GameState): void {
 
 export function useSolitaire(): SolitaireController {
   const [state, dispatch] = useReducer(gameReducer, undefined, loadGame);
-  const elapsedSeconds = useElapsedSeconds(state.startedAt, state.finishedAt);
+  const [isAutoFinishing, setIsAutoFinishing] = useState(false);
+  const [autoFinishStartedAt, setAutoFinishStartedAt] = useState<number | null>(
+    null,
+  );
+  const timersRef = useRef<number[]>([]);
+  const transitionRef = useRef<ViewTransition | null>(null);
+  const autoFinishingRef = useRef(false);
+
+  const elapsedSeconds = useElapsedSeconds(
+    state.startedAt,
+    isAutoFinishing ? autoFinishStartedAt : state.finishedAt,
+  );
 
   useEffect(() => {
     saveGame(state);
   }, [state]);
 
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((timer) => {
+        clearTimeout(timer);
+      });
+      transitionRef.current?.skipTransition();
+    };
+  }, []);
+
+  function stopAutoFinish() {
+    timersRef.current.forEach((timer) => {
+      clearTimeout(timer);
+    });
+    timersRef.current = [];
+    transitionRef.current?.skipTransition();
+    transitionRef.current = null;
+    autoFinishingRef.current = false;
+  }
+
+  function cancelAutoFinish() {
+    stopAutoFinish();
+    setIsAutoFinishing(false);
+    setAutoFinishStartedAt(null);
+  }
+
+  function autoFinish() {
+    if (autoFinishingRef.current) {
+      return;
+    }
+
+    const moves = getAutoFinishMoves(state);
+
+    if (!moves) {
+      return;
+    }
+
+    const now = Date.now();
+
+    if (prefersReducedMotion()) {
+      dispatch({ type: 'auto-finish', moves, now });
+      return;
+    }
+
+    autoFinishingRef.current = true;
+    setIsAutoFinishing(true);
+    setAutoFinishStartedAt(now);
+
+    moves.forEach((autoMove, index) => {
+      const timer = window.setTimeout(() => {
+        const transition = runViewTransition(() => {
+          dispatch({
+            type: 'move',
+            source: autoMove.source,
+            cardIndex: autoMove.cardIndex,
+            destination: autoMove.destination,
+            now,
+            recordHistory: index === 0,
+          });
+        });
+
+        if (transition) {
+          transitionRef.current = transition;
+
+          const clearTransition = () => {
+            if (transitionRef.current === transition) {
+              transitionRef.current = null;
+            }
+          };
+
+          void transition.finished.then(clearTransition, clearTransition);
+        }
+
+        if (index === moves.length - 1) {
+          const winTimer = window.setTimeout(() => {
+            autoFinishingRef.current = false;
+            setIsAutoFinishing(false);
+            setAutoFinishStartedAt(null);
+            timersRef.current = [];
+          }, AUTO_FINISH_WIN_DELAY_MS);
+
+          timersRef.current.push(winTimer);
+        }
+      }, index * AUTO_FINISH_STEP_MS);
+
+      timersRef.current.push(timer);
+    });
+  }
+
   return {
     state,
     elapsedSeconds,
+    canAutoFinish: !isAutoFinishing && canAutoFinish(state),
+    isAutoFinishing,
     newGame(drawCount) {
+      cancelAutoFinish();
       dispatch({
         type: 'new-game',
         state: createGame(drawCount, state.stats),
       });
     },
     draw() {
+      if (autoFinishingRef.current) {
+        return;
+      }
+
       dispatch({ type: 'draw', now: Date.now() });
     },
     move(source, cardIndex, destination) {
+      if (autoFinishingRef.current) {
+        return;
+      }
+
       dispatch({
         type: 'move',
         source,
@@ -181,7 +304,9 @@ export function useSolitaire(): SolitaireController {
       });
     },
     undo() {
+      cancelAutoFinish();
       dispatch({ type: 'undo' });
     },
+    autoFinish,
   };
 }

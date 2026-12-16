@@ -13,11 +13,13 @@ vi.mock('../DraggableCard', () => ({
     onDoubleClick,
     selected,
     style,
+    viewTransitionName,
   }: DraggableCardProps) => (
     <button
       aria-label={`draggable ${card.id}`}
       aria-pressed={selected}
       className={dragging ? 'dragging' : undefined}
+      data-view-transition-name={viewTransitionName}
       onClick={onClick}
       onDoubleClick={onDoubleClick}
       style={style}
@@ -129,6 +131,30 @@ describe('Tableau', () => {
     expect(hiddenCards).toHaveLength(2);
     expect(hiddenCards[0]).not.toHaveStyle({ marginTop: '-120%' });
     expect(hiddenCards[1]).toHaveStyle({ marginTop: '-120%' });
+  });
+
+  it('names only the top face-up card for view transitions', () => {
+    render(<Tableau {...createProps()} />);
+
+    expect(
+      screen.getByRole('button', { name: 'draggable clubs-11' }),
+    ).toHaveAttribute('data-view-transition-name', 'card-clubs-11');
+    expect(
+      screen.getByRole('button', { name: 'draggable hearts-12' }),
+    ).not.toHaveAttribute('data-view-transition-name');
+  });
+
+  it('does not name a face-down top card', () => {
+    const props = {
+      ...createProps(),
+      cards: [hidden],
+    };
+    const { container } = render(<Tableau {...props} />);
+
+    expect(
+      container.querySelector<HTMLElement>('div[aria-hidden="true"]')?.style
+        .viewTransitionName,
+    ).toBe('');
   });
 
   it('forwards card clicks and double-clicks with their indices', async () => {

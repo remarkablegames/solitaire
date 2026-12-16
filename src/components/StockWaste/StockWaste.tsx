@@ -92,6 +92,7 @@ export function StockWaste({
                       onDoubleClick={onWasteDoubleClick}
                       selected={wasteSelected}
                       source={{ kind: 'waste' }}
+                      viewTransitionName={`card-${card.id}`}
                     />
                   )
                 ) : (

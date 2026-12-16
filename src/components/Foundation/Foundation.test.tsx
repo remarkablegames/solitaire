@@ -11,11 +11,13 @@ vi.mock('../DraggableCard', () => ({
     dragging,
     onClick,
     selected,
+    viewTransitionName,
   }: DraggableCardProps) => (
     <button
       aria-label={`draggable ${card.id}`}
       aria-pressed={selected}
       className={dragging ? 'dragging' : undefined}
+      data-view-transition-name={viewTransitionName}
       onClick={onClick}
       type="button"
     />
@@ -103,13 +105,40 @@ describe('Foundation', () => {
       screen.queryByRole('button', { name: 'draggable hearts-2' }),
     ).not.toBeInTheDocument();
 
-    expect(
-      screen.getByRole('button', { name: 'draggable hearts-1' }),
-    ).toBeVisible();
+    const underneath = screen.getByRole('button', {
+      name: 'draggable hearts-1',
+    });
+    expect(underneath).toBeVisible();
+    expect(underneath).toHaveAttribute(
+      'data-view-transition-name',
+      'card-hearts-1',
+    );
 
     expect(
       screen.queryByRole('button', { name: 'Empty Hearts foundation' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('names the top card for view transitions', () => {
+    render(
+      <Foundation
+        cards={[aceOfHearts, twoOfHearts]}
+        dragging={false}
+        dropRef={vi.fn()}
+        hasSelection={false}
+        index={1}
+        isDropTarget={false}
+        isValidTarget={false}
+        onCardClick={vi.fn()}
+        onEmptyClick={vi.fn()}
+        selected={false}
+        suit="hearts"
+      />,
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'draggable hearts-2' }),
+    ).toHaveAttribute('data-view-transition-name', 'card-hearts-2');
   });
 
   it('shows the empty placeholder while dragging the only card', () => {

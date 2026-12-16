@@ -72,9 +72,20 @@ export function Tableau({
             selection.cardIndex === cardIndex;
           const dragging =
             draggedFromColumn !== null && cardIndex >= draggedFromColumn;
+          const viewTransitionName =
+            cardIndex === cards.length - 1 && card.faceUp
+              ? `card-${card.id}`
+              : undefined;
 
           if (!card.faceUp) {
-            return <Card card={card} key={card.id} style={style} />;
+            return (
+              <Card
+                card={card}
+                key={card.id}
+                style={style}
+                viewTransitionName={viewTransitionName}
+              />
+            );
           }
 
           if (dragging) {
@@ -96,6 +107,7 @@ export function Tableau({
               selected={selected}
               source={{ kind: 'tableau', index: columnIndex }}
               style={style}
+              viewTransitionName={viewTransitionName}
             />
           );
         })

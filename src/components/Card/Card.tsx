@@ -16,6 +16,7 @@ export interface CardProps {
   onDoubleClick?: () => void;
   style?: React.CSSProperties;
   className?: string;
+  viewTransitionName?: string;
 }
 
 function CardBack() {
@@ -71,18 +72,22 @@ export function Card({
   onDoubleClick,
   style,
   className,
+  viewTransitionName,
 }: CardProps) {
   const classes = `relative block aspect-[5/7] w-full shrink-0 rounded-md border-2 border-slate-400 bg-white shadow-md transition-shadow select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
     selected
       ? 'z-10 ring-2 ring-amber-300 ring-offset-2 ring-offset-emerald-950'
       : ''
   } ${dragging ? 'opacity-40' : ''} ${className ?? ''}`;
+  const cardStyle = viewTransitionName
+    ? { ...style, viewTransitionName }
+    : style;
 
   const content = card.faceUp ? <CardFace card={card} /> : <CardBack />;
 
   if (!onClick) {
     return (
-      <div aria-hidden="true" className={classes} style={style}>
+      <div aria-hidden="true" className={classes} style={cardStyle}>
         {content}
       </div>
     );
@@ -96,7 +101,7 @@ export function Card({
       onClick={onClick}
       onDoubleClick={onDoubleClick}
       ref={ref}
-      style={style}
+      style={cardStyle}
       type="button"
     >
       {content}

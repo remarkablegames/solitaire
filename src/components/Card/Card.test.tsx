@@ -94,6 +94,31 @@ describe('Card', () => {
     expect(button).toHaveStyle({ marginTop: '-105%' });
   });
 
+  it('names a card for view transitions', () => {
+    render(
+      <Card
+        card={aceOfSpades}
+        onClick={vi.fn()}
+        viewTransitionName="card-spades-1"
+      />,
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Ace of spades' }).style
+        .viewTransitionName,
+    ).toBe('card-spades-1');
+  });
+
+  it('names a static card for view transitions', () => {
+    const { container } = render(
+      <Card card={hiddenCard} viewTransitionName="card-clubs-10" />,
+    );
+
+    expect(
+      container.querySelector<HTMLElement>('div')?.style.viewTransitionName,
+    ).toBe('card-clubs-10');
+  });
+
   it('calls click and double-click handlers', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();

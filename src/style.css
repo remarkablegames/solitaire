@@ -1,1 +1,24 @@
 @import 'tailwindcss';
+
+::view-transition-group(*) {
+  animation-duration: 120ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(*) {
+  opacity: 0;
+}
+
+::view-transition-new(*) {
+  opacity: 1;
+}

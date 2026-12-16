@@ -10,9 +10,12 @@ function createProps() {
     moves: 12,
     score: 340,
     canUndo: false,
+    canAutoFinish: false,
+    isAutoFinishing: false,
     onNewGame: vi.fn(),
     onUndo: vi.fn(),
     onDrawCountChange: vi.fn(),
+    onAutoFinish: vi.fn(),
   };
 }
 
@@ -65,5 +68,33 @@ describe('Toolbar', () => {
 
     await user.selectOptions(select, '3');
     expect(props.onDrawCountChange).toHaveBeenCalledWith(3);
+  });
+
+  it('only offers auto finish when the game is ready', async () => {
+    const user = userEvent.setup();
+    const props = createProps();
+    const { rerender } = render(<Toolbar {...props} />);
+
+    expect(
+      screen.queryByRole('button', { name: 'Auto Finish' }),
+    ).not.toBeInTheDocument();
+
+    rerender(<Toolbar {...props} canAutoFinish />);
+
+    const autoFinish = screen.getByRole('button', { name: 'Auto Finish' });
+    expect(autoFinish).toBeEnabled();
+
+    await user.click(autoFinish);
+
+    expect(props.onAutoFinish).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables auto finish while it runs', () => {
+    const props = createProps();
+    render(<Toolbar {...props} isAutoFinishing />);
+
+    const finishing = screen.getByRole('button', { name: 'Finishing...' });
+    expect(finishing).toBeVisible();
+    expect(finishing).toBeDisabled();
   });
 });

@@ -62,6 +62,7 @@ export function Foundation({
           onClick={onCardClick}
           selected={selected}
           source={{ kind: 'foundation', index }}
+          viewTransitionName={`card-${topCard.id}`}
         />
       ) : cardUnderneath && dragging ? (
         <DraggableCard
@@ -71,6 +72,7 @@ export function Foundation({
           onClick={onCardClick}
           selected={selected}
           source={{ kind: 'foundation', index }}
+          viewTransitionName={`card-${cardUnderneath.id}`}
         />
       ) : (
         <button
