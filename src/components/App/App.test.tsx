@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { playMusic } from 'src/utils';
 
 import { App } from '.';
 
@@ -6,7 +7,13 @@ vi.mock('../Solitaire', () => ({
   Solitaire: () => <section aria-label="Solitaire game" />,
 }));
 
+vi.mock('src/utils/music');
+
 describe('App component', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it('renders the game heading and instructions', () => {
     render(<App />);
 
@@ -18,5 +25,11 @@ describe('App component', () => {
     expect(
       screen.getByRole('region', { name: 'Solitaire game' }),
     ).toBeVisible();
+  });
+
+  it('plays music', () => {
+    render(<App />);
+
+    expect(playMusic).toHaveBeenCalledTimes(1);
   });
 });
