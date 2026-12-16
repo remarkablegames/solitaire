@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSolitaire } from 'src/hooks';
 import type {
   Card,
@@ -13,6 +13,7 @@ import {
   getCardName,
   getFoundationMove,
   getPickUpCards,
+  play,
   SUIT_NAMES,
 } from 'src/utils';
 
@@ -66,6 +67,14 @@ export function Solitaire() {
   const [winDismissed, setWinDismissed] = useState(false);
   const showWinDialog =
     state.status === 'won' && !winDismissed && !isAutoFinishing;
+  const prevStatusRef = useRef(state.status);
+
+  useEffect(() => {
+    if (prevStatusRef.current !== 'won' && state.status === 'won') {
+      play('success');
+    }
+    prevStatusRef.current = state.status;
+  }, [state.status]);
 
   useEffect(() => {
     if (!selection) {
@@ -91,6 +100,7 @@ export function Solitaire() {
     setSelection(null);
     setWinDismissed(false);
     setAnnouncement('New game started');
+    play('click');
   }
 
   function handleCardClick(source: PlayablePileRef, cardIndex: number) {
@@ -109,6 +119,7 @@ export function Solitaire() {
       move(selection.source, selection.cardIndex, destination);
       setSelection(null);
       setAnnouncement(getMoveDescription(cards, destination));
+      play('drop');
       return;
     }
 
@@ -118,12 +129,14 @@ export function Solitaire() {
     ) {
       setSelection(null);
       setAnnouncement('Selection cleared');
+      play('click');
       return;
     }
 
     const cards = getPickUpCards(state, source, cardIndex);
     setSelection({ source, cardIndex });
     setAnnouncement(`Selected ${getCardName(cards[0])}`);
+    play('click');
   }
 
   function handleCardDoubleClick(source: PlayablePileRef, cardIndex: number) {
@@ -137,6 +150,7 @@ export function Solitaire() {
     move(source, cardIndex, destination);
     setSelection(null);
     setAnnouncement(getMoveDescription(cards, destination));
+    play('drop');
   }
 
   function handleEmptyPileClick(destination: Destination) {
@@ -152,11 +166,13 @@ export function Solitaire() {
       move(selection.source, selection.cardIndex, destination);
       setSelection(null);
       setAnnouncement(getMoveDescription(cards, destination));
+      play('drop');
       return;
     }
 
     setSelection(null);
     setAnnouncement('Selection cleared');
+    play('click');
   }
 
   function handleStockClick() {
@@ -168,11 +184,13 @@ export function Solitaire() {
       setAnnouncement(
         `Drew ${String(count)} ${count === 1 ? 'card' : 'cards'}`,
       );
+      play('draw');
       return;
     }
 
     draw();
     setAnnouncement('Recycled waste pile');
+    play('redeal');
   }
 
   function handleUndo() {
@@ -180,6 +198,7 @@ export function Solitaire() {
     setSelection(null);
     setWinDismissed(false);
     setAnnouncement('Undid last move');
+    play('click');
   }
 
   function handleAutoFinish() {
@@ -198,6 +217,7 @@ export function Solitaire() {
     move(drag.source, drag.cardIndex, destination);
     setSelection(null);
     setAnnouncement(getMoveDescription(cards, destination));
+    play('drop');
   }
 
   return (
@@ -234,6 +254,7 @@ export function Solitaire() {
             onCardDoubleClick={handleCardDoubleClick}
             onDragStart={() => {
               setSelection(null);
+              play('drag');
             }}
             onDrop={handleDrop}
             onEmptyPileClick={handleEmptyPileClick}
