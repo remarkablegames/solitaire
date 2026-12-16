@@ -15,6 +15,7 @@ import {
   createGame,
   gameReducer,
   getAutoFinishMoves,
+  play,
   prefersReducedMotion,
   runViewTransition,
 } from 'src/utils';
@@ -232,6 +233,7 @@ export function useSolitaire(): SolitaireController {
 
     moves.forEach((autoMove, index) => {
       const timer = window.setTimeout(() => {
+        play('drop');
         const transition = runViewTransition(() => {
           dispatch({
             type: 'move',
