@@ -29,6 +29,6 @@ function getHowl(id: SoundId): Howl {
   }
 }
 
-export function play(id: SoundId): void {
+export function playSound(id: SoundId): void {
   getHowl(id).play();
 }

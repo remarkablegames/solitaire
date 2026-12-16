@@ -8,7 +8,7 @@ import type {
   GameState,
   Suit,
 } from 'src/types';
-import { play } from 'src/utils';
+import { playSound } from 'src/utils';
 
 import type { BoardProps } from '../Board';
 import { Solitaire } from '.';
@@ -32,8 +32,10 @@ vi.mock('src/hooks/useSolitaire', () => ({
 }));
 
 vi.mock('src/utils/sound', () => ({
-  play: vi.fn(),
+  playSound: vi.fn(),
 }));
+
+const mockedPlaySound = vi.mocked(playSound);
 
 function card(suit: Suit, rank: number, faceUp = true): CardModel {
   return {
@@ -125,7 +127,7 @@ describe('Solitaire', () => {
   beforeEach(() => {
     boardState.current = null;
     useSolitaireMock.mockReset();
-    vi.mocked(play).mockReset();
+    mockedPlaySound.mockReset();
   });
 
   it('renders the game', () => {
@@ -232,7 +234,7 @@ describe('Solitaire', () => {
     );
     expect(getBoard().selection).toBeNull();
     expectAnnouncement('Moved 6 of spades to tableau column 2');
-    expect(vi.mocked(play)).toHaveBeenLastCalledWith('drop');
+    expect(mockedPlaySound).toHaveBeenLastCalledWith('drop');
   });
 
   it('selects the clicked card when it cannot receive the selection', () => {
@@ -295,7 +297,7 @@ describe('Solitaire', () => {
     );
     expect(getBoard().selection).toBeNull();
     expectAnnouncement('Moved Ace of spades to Spades foundation');
-    expect(vi.mocked(play)).toHaveBeenLastCalledWith('drop');
+    expect(mockedPlaySound).toHaveBeenLastCalledWith('drop');
   });
 
   it('double-clicks the waste top card to its foundation', () => {
@@ -357,7 +359,7 @@ describe('Solitaire', () => {
     );
     expect(getBoard().selection).toBeNull();
     expectAnnouncement('Moved King of spades to tableau column 2');
-    expect(vi.mocked(play)).toHaveBeenLastCalledWith('drop');
+    expect(mockedPlaySound).toHaveBeenLastCalledWith('drop');
   });
 
   it('moves a selected ace into the chosen foundation slot', () => {
@@ -448,7 +450,7 @@ describe('Solitaire', () => {
     expect(controller.draw).toHaveBeenCalledTimes(1);
     expect(getBoard().selection).toBeNull();
     expectAnnouncement('Drew 2 cards');
-    expect(vi.mocked(play)).toHaveBeenLastCalledWith('draw');
+    expect(mockedPlaySound).toHaveBeenLastCalledWith('draw');
   });
 
   it('draws a single card in draw-one mode', () => {
@@ -464,7 +466,7 @@ describe('Solitaire', () => {
 
     expect(controller.draw).toHaveBeenCalledTimes(1);
     expectAnnouncement('Drew 1 card');
-    expect(vi.mocked(play)).toHaveBeenLastCalledWith('draw');
+    expect(mockedPlaySound).toHaveBeenLastCalledWith('draw');
   });
 
   it('recycles the waste when the stock is empty', () => {
@@ -479,7 +481,7 @@ describe('Solitaire', () => {
 
     expect(controller.draw).toHaveBeenCalledTimes(1);
     expectAnnouncement('Recycled waste pile');
-    expect(vi.mocked(play)).toHaveBeenLastCalledWith('redeal');
+    expect(mockedPlaySound).toHaveBeenLastCalledWith('redeal');
   });
 
   it('undoes the last move and clears the selection', async () => {
@@ -499,7 +501,7 @@ describe('Solitaire', () => {
     expect(controller.undo).toHaveBeenCalledTimes(1);
     expect(getBoard().selection).toBeNull();
     expectAnnouncement('Undid last move');
-    expect(vi.mocked(play)).toHaveBeenLastCalledWith('click');
+    expect(mockedPlaySound).toHaveBeenLastCalledWith('click');
   });
 
   it('starts a new game from the toolbar and draw-count select', async () => {
@@ -531,7 +533,7 @@ describe('Solitaire', () => {
     expect(controller.newGame).toHaveBeenLastCalledWith(1);
     expect(getBoard().selection).toBeNull();
     expectAnnouncement('New game started');
-    expect(vi.mocked(play)).toHaveBeenLastCalledWith('click');
+    expect(mockedPlaySound).toHaveBeenLastCalledWith('click');
   });
 
   it('auto finishes the game when available', async () => {
@@ -623,7 +625,7 @@ describe('Solitaire', () => {
     );
     expect(getBoard().selection).toBeNull();
     expectAnnouncement('Moved 2 cards to tableau column 2');
-    expect(vi.mocked(play)).toHaveBeenLastCalledWith('drop');
+    expect(mockedPlaySound).toHaveBeenLastCalledWith('drop');
   });
 
   it('ignores invalid drops', () => {
@@ -731,11 +733,11 @@ describe('Solitaire', () => {
     const state = makeState();
     const { controller, rerender } = setup(state);
 
-    expect(vi.mocked(play)).not.toHaveBeenCalledWith('success');
+    expect(mockedPlaySound).not.toHaveBeenCalledWith('success');
 
     controller.state = { ...controller.state, status: 'won' };
     rerender(<Solitaire />);
 
-    expect(vi.mocked(play)).toHaveBeenCalledWith('success');
+    expect(mockedPlaySound).toHaveBeenCalledWith('success');
   });
 });

@@ -13,7 +13,7 @@ import {
   getCardName,
   getFoundationMove,
   getPickUpCards,
-  play,
+  playSound,
   SUIT_NAMES,
 } from 'src/utils';
 
@@ -71,7 +71,7 @@ export function Solitaire() {
 
   useEffect(() => {
     if (prevStatusRef.current !== 'won' && state.status === 'won') {
-      play('success');
+      playSound('success');
     }
     prevStatusRef.current = state.status;
   }, [state.status]);
@@ -100,7 +100,7 @@ export function Solitaire() {
     setSelection(null);
     setWinDismissed(false);
     setAnnouncement('New game started');
-    play('click');
+    playSound('click');
   }
 
   function handleCardClick(source: PlayablePileRef, cardIndex: number) {
@@ -119,7 +119,7 @@ export function Solitaire() {
       move(selection.source, selection.cardIndex, destination);
       setSelection(null);
       setAnnouncement(getMoveDescription(cards, destination));
-      play('drop');
+      playSound('drop');
       return;
     }
 
@@ -129,14 +129,14 @@ export function Solitaire() {
     ) {
       setSelection(null);
       setAnnouncement('Selection cleared');
-      play('click');
+      playSound('click');
       return;
     }
 
     const cards = getPickUpCards(state, source, cardIndex);
     setSelection({ source, cardIndex });
     setAnnouncement(`Selected ${getCardName(cards[0])}`);
-    play('click');
+    playSound('click');
   }
 
   function handleCardDoubleClick(source: PlayablePileRef, cardIndex: number) {
@@ -150,7 +150,7 @@ export function Solitaire() {
     move(source, cardIndex, destination);
     setSelection(null);
     setAnnouncement(getMoveDescription(cards, destination));
-    play('drop');
+    playSound('drop');
   }
 
   function handleEmptyPileClick(destination: Destination) {
@@ -166,13 +166,13 @@ export function Solitaire() {
       move(selection.source, selection.cardIndex, destination);
       setSelection(null);
       setAnnouncement(getMoveDescription(cards, destination));
-      play('drop');
+      playSound('drop');
       return;
     }
 
     setSelection(null);
     setAnnouncement('Selection cleared');
-    play('click');
+    playSound('click');
   }
 
   function handleStockClick() {
@@ -184,13 +184,13 @@ export function Solitaire() {
       setAnnouncement(
         `Drew ${String(count)} ${count === 1 ? 'card' : 'cards'}`,
       );
-      play('draw');
+      playSound('draw');
       return;
     }
 
     draw();
     setAnnouncement('Recycled waste pile');
-    play('redeal');
+    playSound('redeal');
   }
 
   function handleUndo() {
@@ -198,7 +198,7 @@ export function Solitaire() {
     setSelection(null);
     setWinDismissed(false);
     setAnnouncement('Undid last move');
-    play('click');
+    playSound('click');
   }
 
   function handleAutoFinish() {
@@ -217,7 +217,7 @@ export function Solitaire() {
     move(drag.source, drag.cardIndex, destination);
     setSelection(null);
     setAnnouncement(getMoveDescription(cards, destination));
-    play('drop');
+    playSound('drop');
   }
 
   return (
@@ -254,7 +254,7 @@ export function Solitaire() {
             onCardDoubleClick={handleCardDoubleClick}
             onDragStart={() => {
               setSelection(null);
-              play('drag');
+              playSound('drag');
             }}
             onDrop={handleDrop}
             onEmptyPileClick={handleEmptyPileClick}
