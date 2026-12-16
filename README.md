@@ -39,6 +39,10 @@ Or download for desktop:
 
 ## Credits
 
+### Music
+
+- [Bossa Nova Jazz](https://pixabay.com/music/bossa-nova-bossa-nova-jazz-637865/)
+
 ### Sounds
 
 - [Computer Mouse Click](https://pixabay.com/sound-effects/film-special-effects-computer-mouse-click-352734/)
