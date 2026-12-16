@@ -1,22 +1,29 @@
 import { Howl } from 'howler';
 
 const playMocks: ReturnType<typeof vi.fn>[] = [];
+const pauseMocks: ReturnType<typeof vi.fn>[] = [];
 
 vi.mock('howler', () => ({
   Howl: vi.fn(function () {
     const play = vi.fn();
+    const pause = vi.fn();
     playMocks.push(play);
-    return { play };
+    pauseMocks.push(pause);
+    return { play, pause };
   }),
 }));
 
 let playMusic!: () => void;
+let pauseMusic!: () => void;
 
 beforeEach(async () => {
   playMocks.length = 0;
+  pauseMocks.length = 0;
   vi.clearAllMocks();
   vi.resetModules();
-  playMusic = (await import('./music')).playMusic;
+  const music = await import('./music');
+  playMusic = music.playMusic;
+  pauseMusic = music.pauseMusic;
 });
 
 describe('playMusic', () => {
@@ -38,5 +45,14 @@ describe('playMusic', () => {
 
     expect(Howl).toHaveBeenCalledTimes(1);
     expect(playMocks[0]).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('pauseMusic', () => {
+  it('pauses the howl instance', () => {
+    pauseMusic();
+
+    expect(Howl).toHaveBeenCalledTimes(1);
+    expect(pauseMocks[0]).toHaveBeenCalledTimes(1);
   });
 });

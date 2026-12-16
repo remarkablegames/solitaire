@@ -1,11 +1,25 @@
 import { useEffect } from 'react';
-import { playMusic } from 'src/utils';
+import { pauseMusic, playMusic } from 'src/utils';
 
 import { Solitaire } from '../Solitaire';
 
 export function App() {
   useEffect(() => {
     playMusic();
+
+    function handleVisibilityChange(): void {
+      if (document.hidden) {
+        pauseMusic();
+      } else {
+        playMusic();
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, []);
 
   return (

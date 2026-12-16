@@ -15,3 +15,7 @@ function getHowl(): Howl {
 export function playMusic(): void {
   getHowl().play();
 }
+
+export function pauseMusic(): void {
+  getHowl().pause();
+}
