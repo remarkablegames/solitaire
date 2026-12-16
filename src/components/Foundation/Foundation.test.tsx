@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import type { Card as CardModel } from 'src/types';
 
 import type { DraggableCardProps } from '../DraggableCard';
@@ -12,16 +13,21 @@ vi.mock('../DraggableCard', () => ({
     onClick,
     selected,
     viewTransitionName,
-  }: DraggableCardProps) => (
-    <button
-      aria-label={`draggable ${card.id}`}
-      aria-pressed={selected}
-      className={dragging ? 'dragging' : undefined}
-      data-view-transition-name={viewTransitionName}
-      onClick={onClick}
-      type="button"
-    />
-  ),
+  }: DraggableCardProps) => {
+    const [mountedCard] = useState(card.id);
+
+    return (
+      <button
+        aria-label={`draggable ${card.id}`}
+        aria-pressed={selected}
+        className={dragging ? 'dragging' : undefined}
+        data-mounted-card={mountedCard}
+        data-view-transition-name={viewTransitionName}
+        onClick={onClick}
+        type="button"
+      />
+    );
+  },
 }));
 
 const aceOfHearts: CardModel = {
@@ -117,6 +123,33 @@ describe('Foundation', () => {
     expect(
       screen.queryByRole('button', { name: 'Empty Hearts foundation' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('remounts the revealed card so an active drag keeps its source', () => {
+    const props = {
+      cards: [aceOfHearts, twoOfHearts],
+      dragging: false,
+      dropRef: vi.fn(),
+      hasSelection: false,
+      index: 1,
+      isDropTarget: false,
+      isValidTarget: false,
+      onCardClick: vi.fn(),
+      onEmptyClick: vi.fn(),
+      selected: false,
+      suit: 'hearts' as const,
+    };
+    const { rerender } = render(<Foundation {...props} />);
+
+    expect(
+      screen.getByRole('button', { name: 'draggable hearts-2' }),
+    ).toHaveAttribute('data-mounted-card', 'hearts-2');
+
+    rerender(<Foundation {...props} dragging />);
+
+    expect(
+      screen.getByRole('button', { name: 'draggable hearts-1' }),
+    ).toHaveAttribute('data-mounted-card', 'hearts-1');
   });
 
   it('names the top card for view transitions', () => {

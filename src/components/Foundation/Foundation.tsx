@@ -59,6 +59,7 @@ export function Foundation({
           card={topCard}
           cardIndex={cards.length - 1}
           dragging={dragging}
+          key={topCard.id}
           onClick={onCardClick}
           selected={selected}
           source={{ kind: 'foundation', index }}
@@ -69,6 +70,7 @@ export function Foundation({
           card={cardUnderneath}
           cardIndex={cards.length - 2}
           dragging={false}
+          key={cardUnderneath.id}
           onClick={onCardClick}
           selected={selected}
           source={{ kind: 'foundation', index }}
