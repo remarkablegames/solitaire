@@ -547,7 +547,7 @@ describe('Solitaire', () => {
       getBoard().onCardClick({ kind: 'tableau', index: 0 }, 0);
     });
 
-    await user.click(screen.getByRole('button', { name: 'Auto Finish' }));
+    await user.click(screen.getByRole('button', { name: /Auto Finish/ }));
 
     expect(controller.autoFinish).toHaveBeenCalledTimes(1);
     expect(getBoard().selection).toBeNull();
@@ -562,7 +562,7 @@ describe('Solitaire', () => {
     expect(
       screen.getByRole('group', { name: 'Game board' }).closest('[inert]'),
     ).not.toBeNull();
-    expect(screen.getByRole('button', { name: 'Finishing...' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Finishing/ })).toBeDisabled();
 
     controller.isAutoFinishing = false;
     rerender(<Solitaire />);

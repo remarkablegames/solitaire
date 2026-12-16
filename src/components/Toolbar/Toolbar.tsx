@@ -36,37 +36,53 @@ export function Toolbar({
 }: ToolbarProps) {
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl bg-emerald-950/40 p-2 ring-1 ring-white/10 sm:gap-3 sm:p-3">
-      <button className={BUTTON_CLASS} onClick={onNewGame} type="button">
-        New Game
+      <button
+        className={BUTTON_CLASS}
+        aria-label="New Game"
+        onClick={onNewGame}
+        title="New Game"
+        type="button"
+      >
+        ＋<span className="hidden sm:inline"> New</span>
+        <span className="hidden md:inline"> Game</span>
       </button>
+
       <button
         className={BUTTON_CLASS}
         disabled={!canUndo}
+        aria-label="Undo"
         onClick={onUndo}
+        title="Undo"
         type="button"
       >
-        Undo
+        ↺<span className="hidden md:inline"> Undo</span>
       </button>
 
-      {canAutoFinish || isAutoFinishing ? (
+      {(canAutoFinish || isAutoFinishing) && (
         <button
           className={AUTO_FINISH_BUTTON_CLASS}
           disabled={isAutoFinishing}
           onClick={onAutoFinish}
+          title="Auto Finish"
           type="button"
         >
-          {isAutoFinishing ? 'Finishing...' : 'Auto Finish'}
+          🏁
+          <span className="hidden md:inline">
+            {isAutoFinishing ? ' Finishing...' : ' Auto Finish'}
+          </span>
         </button>
-      ) : null}
+      )}
 
       <label className="flex items-center gap-2 px-1 text-sm font-medium text-emerald-50">
-        Draw
+        <span className="hidden md:inline">Draw</span>
+
         <select
           className="cursor-pointer rounded-md bg-emerald-950 px-2 py-1.5 text-sm font-semibold text-emerald-50 ring-1 ring-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
           onChange={(event) => {
             onDrawCountChange(event.target.value === '1' ? 1 : 3);
           }}
           value={drawCount}
+          title="Draw"
         >
           <option value={1}>1 card</option>
           <option value={3}>3 cards</option>

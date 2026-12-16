@@ -76,12 +76,12 @@ describe('Toolbar', () => {
     const { rerender } = render(<Toolbar {...props} />);
 
     expect(
-      screen.queryByRole('button', { name: 'Auto Finish' }),
+      screen.queryByRole('button', { name: /Auto Finish/ }),
     ).not.toBeInTheDocument();
 
     rerender(<Toolbar {...props} canAutoFinish />);
 
-    const autoFinish = screen.getByRole('button', { name: 'Auto Finish' });
+    const autoFinish = screen.getByRole('button', { name: /Auto Finish/ });
     expect(autoFinish).toBeEnabled();
 
     await user.click(autoFinish);
@@ -93,7 +93,7 @@ describe('Toolbar', () => {
     const props = createProps();
     render(<Toolbar {...props} isAutoFinishing />);
 
-    const finishing = screen.getByRole('button', { name: 'Finishing...' });
+    const finishing = screen.getByRole('button', { name: /Finishing/ });
     expect(finishing).toBeVisible();
     expect(finishing).toBeDisabled();
   });
