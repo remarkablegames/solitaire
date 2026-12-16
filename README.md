@@ -37,6 +37,15 @@ Or download for desktop:
 - **Responsive**: supports touch dragging via long-press, includes dark-mode styling, and scales the board to fit the cards on screen.
 - **Accessibility**: accessible buttons, live announcements, focus styles, and an inert background while a dialog is open.
 
+## Credits
+
+### Sounds
+
+- [Placing playing card](https://pixabay.com/sound-effects/film-special-effects-placing-playing-card-522514/)
+- [Taking playing card - 2](https://pixabay.com/sound-effects/film-special-effects-taking-playing-card-2-522516/)
+- [Taking playing card 3](https://pixabay.com/sound-effects/film-special-effects-taking-playing-card-3-522513/)
+- [Taking playing card](https://pixabay.com/sound-effects/film-special-effects-taking-playing-card-522520/)
+
 ## Prerequisites
 
 [nvm](https://github.com/nvm-sh/nvm#installing-and-updating):
