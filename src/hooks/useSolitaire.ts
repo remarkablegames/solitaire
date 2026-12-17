@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import type {
+  AudioChannelSettings,
   Destination,
   DrawCount,
   FoundationPile,
@@ -8,11 +9,13 @@ import type {
   GameState,
   LifetimeStats,
   PlayablePileRef,
+  Settings,
   Suit,
 } from 'src/types';
 import {
   canAutoFinish,
   createGame,
+  DEFAULT_SETTINGS,
   gameReducer,
   getAutoFinishMoves,
   playSound,
@@ -30,11 +33,13 @@ const AUTO_FINISH_WIN_DELAY_MS = 450;
 interface StoredGame {
   version: 1;
   state: GameState;
+  settings: Settings;
 }
 
 export interface SolitaireController {
   state: GameState;
   elapsedSeconds: number;
+  settings: Settings;
   canAutoFinish: boolean;
   isAutoFinishing: boolean;
   newGame: (drawCount: DrawCount) => void;
@@ -46,6 +51,7 @@ export interface SolitaireController {
   ) => void;
   undo: () => void;
   autoFinish: () => void;
+  updateSettings: (settings: Settings) => void;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -127,35 +133,65 @@ function isGameState(value: unknown): value is GameState {
   );
 }
 
-function isStoredGame(value: unknown): value is StoredGame {
-  return isRecord(value) && value.version === 1 && isGameState(value.state);
+function isChannelSettings(value: unknown): value is AudioChannelSettings {
+  return (
+    isRecord(value) &&
+    typeof value.enabled === 'boolean' &&
+    typeof value.volume === 'number'
+  );
 }
 
-export function loadGame(): GameState {
+function isSettings(value: unknown): value is Settings {
+  return (
+    isRecord(value) &&
+    isChannelSettings(value.sound) &&
+    isChannelSettings(value.music)
+  );
+}
+
+function isStoredGame(value: unknown): value is StoredGame {
+  return (
+    isRecord(value) &&
+    value.version === 1 &&
+    isGameState(value.state) &&
+    isSettings(value.settings)
+  );
+}
+
+function loadStoredGame(): StoredGame | null {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
 
     if (!stored) {
-      return createGame();
+      return null;
     }
 
     const parsed: unknown = JSON.parse(stored);
 
     if (isStoredGame(parsed)) {
-      return parsed.state;
+      return parsed;
     }
 
-    return createGame();
+    return null;
   } catch {
-    return createGame();
+    return null;
   }
 }
 
-export function saveGame(state: GameState): void {
+export function loadGame(): GameState {
+  return loadStoredGame()?.state ?? createGame();
+}
+
+export function loadSettings(): Settings {
+  return loadStoredGame()?.settings ?? DEFAULT_SETTINGS;
+}
+
+export function saveGame(state: GameState, settings: Settings): void {
   try {
     const stored: StoredGame = {
       version: 1,
       state,
+      settings,
     };
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
@@ -166,6 +202,7 @@ export function saveGame(state: GameState): void {
 
 export function useSolitaire(): SolitaireController {
   const [state, dispatch] = useReducer(gameReducer, undefined, loadGame);
+  const [settings, setSettings] = useState<Settings>(loadSettings);
   const [isAutoFinishing, setIsAutoFinishing] = useState(false);
   const timersRef = useRef<number[]>([]);
   const transitionRef = useRef<ViewTransition | null>(null);
@@ -179,8 +216,8 @@ export function useSolitaire(): SolitaireController {
   const elapsedSeconds = state.elapsedSeconds;
 
   useEffect(() => {
-    saveGame(state);
-  }, [state]);
+    saveGame(state, settings);
+  }, [state, settings]);
 
   useEffect(() => {
     return () => {
@@ -268,6 +305,7 @@ export function useSolitaire(): SolitaireController {
   return {
     state,
     elapsedSeconds,
+    settings,
     canAutoFinish: !isAutoFinishing && canAutoFinish(state),
     isAutoFinishing,
     newGame(drawCount) {
@@ -301,5 +339,8 @@ export function useSolitaire(): SolitaireController {
       dispatch({ type: 'undo' });
     },
     autoFinish,
+    updateSettings(nextSettings) {
+      setSettings(nextSettings);
+    },
   };
 }

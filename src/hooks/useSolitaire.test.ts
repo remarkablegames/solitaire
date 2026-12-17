@@ -4,11 +4,18 @@ import type {
   FoundationPile,
   Foundations,
   GameState,
+  Settings,
   Suit,
 } from 'src/types';
-import { createGame } from 'src/utils';
+import { createGame, DEFAULT_SETTINGS } from 'src/utils';
 
-import { loadGame, saveGame, STORAGE_KEY, useSolitaire } from './useSolitaire';
+import {
+  loadGame,
+  loadSettings,
+  saveGame,
+  STORAGE_KEY,
+  useSolitaire,
+} from './useSolitaire';
 
 function card(suit: Suit, rank: number, faceUp = true): CardModel {
   return {
@@ -27,8 +34,11 @@ function emptyFoundations(): Foundations {
   return [pile(null), pile(null), pile(null), pile(null)];
 }
 
-function storedGame(state: GameState): string {
-  return JSON.stringify({ version: 1, state });
+function storedGame(
+  state: GameState,
+  settings: Settings = DEFAULT_SETTINGS,
+): string {
+  return JSON.stringify({ version: 1, state, settings });
 }
 
 function withState(
@@ -41,6 +51,7 @@ function withState(
       ...state,
       ...patch,
     },
+    settings: DEFAULT_SETTINGS,
   };
 }
 
@@ -76,6 +87,7 @@ describe('game persistence', () => {
     expect(state.tableau.map((column) => column.length)).toEqual([
       1, 2, 3, 4, 5, 6, 7,
     ]);
+    expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
   });
 
   it('creates a new game when reading storage throws', () => {
@@ -87,6 +99,7 @@ describe('game persistence', () => {
 
     expect(state.drawCount).toBe(1);
     expect(state.moves).toBe(0);
+    expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
   });
 
   it('creates a new game when stored JSON is invalid', () => {
@@ -96,17 +109,23 @@ describe('game persistence', () => {
 
     expect(state.drawCount).toBe(1);
     expect(state.moves).toBe(0);
+    expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
   });
 
-  it('restores a valid stored game', () => {
+  it('restores a valid stored game and settings', () => {
     const saved = createGame(3, {
       gamesWon: 2,
       bestTimeSeconds: 45,
       fewestMoves: 100,
     });
-    localStorage.setItem(STORAGE_KEY, storedGame(saved));
+    const savedSettings: Settings = {
+      sound: { enabled: false, volume: 0.2 },
+      music: { enabled: true, volume: 0.8 },
+    };
+    localStorage.setItem(STORAGE_KEY, storedGame(saved, savedSettings));
 
     expect(loadGame()).toEqual(saved);
+    expect(loadSettings()).toEqual(savedSettings);
 
     const wonState: GameState = {
       ...createGame(1, {
@@ -120,6 +139,7 @@ describe('game persistence', () => {
     localStorage.setItem(STORAGE_KEY, storedGame(wonState));
 
     expect(loadGame()).toEqual(wonState);
+    expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
   });
 
   it.each<{
@@ -296,13 +316,69 @@ describe('game persistence', () => {
     expect(state.moves).toBe(0);
   });
 
-  it('wraps the state with a version when saving', () => {
-    const state = createGame(1);
+  it.each<{
+    label: string;
+    settings: unknown;
+  }>([
+    { label: 'null settings', settings: null },
+    { label: 'missing settings', settings: undefined },
+    {
+      label: 'null sound settings',
+      settings: { sound: null, music: DEFAULT_SETTINGS.music },
+    },
+    {
+      label: 'a non-boolean sound enabled flag',
+      settings: {
+        sound: { enabled: 'yes', volume: 0.5 },
+        music: DEFAULT_SETTINGS.music,
+      },
+    },
+    {
+      label: 'a non-numeric sound volume',
+      settings: {
+        sound: { enabled: true, volume: '0.5' },
+        music: DEFAULT_SETTINGS.music,
+      },
+    },
+    {
+      label: 'null music settings',
+      settings: { sound: DEFAULT_SETTINGS.sound, music: null },
+    },
+    {
+      label: 'a non-boolean music enabled flag',
+      settings: {
+        sound: DEFAULT_SETTINGS.sound,
+        music: { enabled: 1, volume: 0.5 },
+      },
+    },
+    {
+      label: 'a non-numeric music volume',
+      settings: {
+        sound: DEFAULT_SETTINGS.sound,
+        music: { enabled: true, volume: null },
+      },
+    },
+  ])('rejects $label', ({ settings }) => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ version: 1, state: createGame(3), settings }),
+    );
 
-    saveGame(state);
+    expect(loadGame()).toMatchObject({ drawCount: 1, moves: 0 });
+    expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('wraps the state and settings with a version when saving', () => {
+    const state = createGame(1);
+    const settings: Settings = {
+      sound: { enabled: false, volume: 0.25 },
+      music: { enabled: true, volume: 0.75 },
+    };
+
+    saveGame(state, settings);
 
     const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '');
-    expect(stored).toEqual({ version: 1, state });
+    expect(stored).toEqual({ version: 1, state, settings });
   });
 
   it('ignores storage write failures', () => {
@@ -311,7 +387,7 @@ describe('game persistence', () => {
     });
 
     expect(() => {
-      saveGame(createGame());
+      saveGame(createGame(), DEFAULT_SETTINGS);
     }).not.toThrow();
   });
 });
@@ -750,6 +826,47 @@ describe('useSolitaire', () => {
       [1, 2, 3, 4, 5, 6, 7],
     );
     expect(result.current.state.stats).toEqual(saved.stats);
+  });
+
+  it('loads and persists settings without changing game state', () => {
+    const savedSettings: Settings = {
+      sound: { enabled: false, volume: 0.25 },
+      music: { enabled: true, volume: 0.75 },
+    };
+    const savedState = createMoveState();
+    localStorage.setItem(STORAGE_KEY, storedGame(savedState, savedSettings));
+
+    const { result } = renderHook(() => useSolitaire());
+
+    expect(result.current.settings).toEqual(savedSettings);
+    expect(result.current.state).toEqual(savedState);
+
+    const nextSettings: Settings = {
+      sound: { enabled: true, volume: 0.1 },
+      music: { enabled: false, volume: 0.2 },
+    };
+
+    act(() => {
+      result.current.updateSettings(nextSettings);
+    });
+
+    expect(result.current.settings).toEqual(nextSettings);
+    expect(result.current.state).toEqual(savedState);
+
+    const persisted = localStorage.getItem(STORAGE_KEY);
+    expect(persisted).not.toBeNull();
+    if (persisted) {
+      const parsed = JSON.parse(persisted) as {
+        version: number;
+        state: GameState;
+        settings: Settings;
+      };
+      expect(parsed).toEqual({
+        version: 1,
+        state: savedState,
+        settings: nextSettings,
+      });
+    }
   });
 });
 

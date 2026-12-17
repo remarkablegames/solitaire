@@ -1,11 +1,14 @@
-import type { DrawCount } from 'src/types';
+import type { DrawCount, Settings } from 'src/types';
 import { formatTime } from 'src/utils';
+
+import { SettingsMenu } from '../SettingsMenu';
 
 export interface ToolbarProps {
   drawCount: DrawCount;
   elapsedSeconds: number;
   moves: number;
   score: number;
+  settings: Settings;
   canUndo: boolean;
   canAutoFinish: boolean;
   isAutoFinishing: boolean;
@@ -13,6 +16,7 @@ export interface ToolbarProps {
   onUndo: () => void;
   onDrawCountChange: (drawCount: DrawCount) => void;
   onAutoFinish: () => void;
+  onSettingsChange: (settings: Settings) => void;
 }
 
 const BUTTON_CLASS =
@@ -26,6 +30,7 @@ export function Toolbar({
   elapsedSeconds,
   moves,
   score,
+  settings,
   canUndo,
   canAutoFinish,
   isAutoFinishing,
@@ -33,6 +38,7 @@ export function Toolbar({
   onUndo,
   onDrawCountChange,
   onAutoFinish,
+  onSettingsChange,
 }: ToolbarProps) {
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl bg-emerald-950/40 p-2 ring-1 ring-white/10 sm:gap-3 sm:p-3">
@@ -109,6 +115,8 @@ export function Toolbar({
           </dd>
         </div>
       </dl>
+
+      <SettingsMenu onChange={onSettingsChange} settings={settings} />
     </div>
   );
 }

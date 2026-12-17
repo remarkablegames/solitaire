@@ -8,7 +8,7 @@ import type {
   GameState,
   Suit,
 } from 'src/types';
-import { playSound } from 'src/utils';
+import { DEFAULT_SETTINGS, playSound } from 'src/utils';
 
 import type { BoardProps } from '../Board';
 import { Solitaire } from '.';
@@ -31,7 +31,14 @@ vi.mock('src/hooks/useSolitaire', () => ({
   useSolitaire: useSolitaireMock,
 }));
 
+vi.mock('src/utils/music', () => ({
+  configureMusic: vi.fn(),
+  pauseMusic: vi.fn(),
+  playMusic: vi.fn(),
+}));
+
 vi.mock('src/utils/sound', () => ({
+  configureSound: vi.fn(),
   playSound: vi.fn(),
 }));
 
@@ -86,6 +93,7 @@ function createController(
   return {
     state,
     elapsedSeconds: 0,
+    settings: DEFAULT_SETTINGS,
     canAutoFinish: false,
     isAutoFinishing: false,
     newGame: vi.fn(),
@@ -93,6 +101,7 @@ function createController(
     move: vi.fn(),
     undo: vi.fn(),
     autoFinish: vi.fn(),
+    updateSettings: vi.fn(),
     ...overrides,
   };
 }
@@ -737,5 +746,18 @@ describe('Solitaire', () => {
     rerender(<Solitaire />);
 
     expect(mockedPlaySound).toHaveBeenCalledWith('success');
+  });
+
+  it('updates audio settings from the toolbar', async () => {
+    const user = userEvent.setup();
+    const { controller } = setup(makeState());
+
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    await user.click(screen.getByRole('button', { name: 'Sound' }));
+
+    expect(controller.updateSettings).toHaveBeenCalledWith({
+      ...DEFAULT_SETTINGS,
+      sound: { enabled: false, volume: 0.5 },
+    });
   });
 });

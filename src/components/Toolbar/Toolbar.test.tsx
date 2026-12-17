@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { DEFAULT_SETTINGS } from 'src/utils';
 
 import { Toolbar } from '.';
 
@@ -9,6 +10,7 @@ function createProps() {
     elapsedSeconds: 65,
     moves: 12,
     score: 340,
+    settings: DEFAULT_SETTINGS,
     canUndo: false,
     canAutoFinish: false,
     isAutoFinishing: false,
@@ -16,6 +18,7 @@ function createProps() {
     onUndo: vi.fn(),
     onDrawCountChange: vi.fn(),
     onAutoFinish: vi.fn(),
+    onSettingsChange: vi.fn(),
   };
 }
 
@@ -96,5 +99,19 @@ describe('Toolbar', () => {
     const finishing = screen.getByRole('button', { name: /Finishing/ });
     expect(finishing).toBeVisible();
     expect(finishing).toBeDisabled();
+  });
+
+  it('forwards settings changes from the settings menu', async () => {
+    const user = userEvent.setup();
+    const props = createProps();
+    render(<Toolbar {...props} />);
+
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    await user.click(screen.getByRole('button', { name: 'Sound' }));
+
+    expect(props.onSettingsChange).toHaveBeenCalledWith({
+      ...DEFAULT_SETTINGS,
+      sound: { enabled: false, volume: 0.5 },
+    });
   });
 });

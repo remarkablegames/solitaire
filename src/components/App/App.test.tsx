@@ -1,23 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 
 vi.mock('../Solitaire', () => ({
   Solitaire: () => <section aria-label="Solitaire game" />,
 }));
 
-vi.mock('src/utils/music', () => ({
-  playMusic: vi.fn(),
-  pauseMusic: vi.fn(),
-}));
-
-import { pauseMusic, playMusic } from 'src/utils';
-
 import { App } from '.';
 
 describe('App component', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it('renders the game heading and instructions', () => {
     render(<App />);
 
@@ -29,29 +18,5 @@ describe('App component', () => {
     expect(
       screen.getByRole('region', { name: 'Solitaire game' }),
     ).toBeVisible();
-  });
-
-  it('plays, pauses, and resumes music', () => {
-    render(<App />);
-
-    expect(playMusic).toHaveBeenCalledTimes(1);
-
-    // hidden tab pauses music
-    Object.defineProperty(document, 'hidden', {
-      value: true,
-      configurable: true,
-    });
-    fireEvent(document, new Event('visibilitychange'));
-
-    expect(pauseMusic).toHaveBeenCalledTimes(1);
-
-    // visibile tab resumes music
-    Object.defineProperty(document, 'hidden', {
-      value: false,
-      configurable: true,
-    });
-    fireEvent(document, new Event('visibilitychange'));
-
-    expect(playMusic).toHaveBeenCalledTimes(2);
   });
 });

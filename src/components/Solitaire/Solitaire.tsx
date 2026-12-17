@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSolitaire } from 'src/hooks';
+import { useAudioSettings, useSolitaire } from 'src/hooks';
 import type {
   Card,
   Destination,
@@ -54,6 +54,7 @@ export function Solitaire() {
   const {
     state,
     elapsedSeconds,
+    settings,
     canAutoFinish,
     isAutoFinishing,
     newGame,
@@ -61,7 +62,9 @@ export function Solitaire() {
     move,
     undo,
     autoFinish,
+    updateSettings,
   } = useSolitaire();
+  useAudioSettings(settings);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const [winDismissed, setWinDismissed] = useState(false);
@@ -241,8 +244,10 @@ export function Solitaire() {
           onNewGame={() => {
             startNewGame(state.drawCount);
           }}
+          onSettingsChange={updateSettings}
           onUndo={handleUndo}
           score={state.score}
+          settings={settings}
         />
 
         <div
