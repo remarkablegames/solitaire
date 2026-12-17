@@ -8,8 +8,9 @@ export function App() {
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             <span aria-hidden="true">♠</span> Solitaire
           </h1>
-          <p className="text-sm text-emerald-100/70">
-            Klondike · Click or drag a card to move it
+
+          <p className="hidden text-sm text-emerald-100/70 sm:flex">
+            Klondike ∙ Click or drag a card to move it
           </p>
         </header>
 
