@@ -1,5 +1,6 @@
 import type { Card as CardModel, DrawCount } from 'src/types';
 
+import { Button } from '../Button';
 import { Card } from '../Card';
 import { DraggableCard } from '../DraggableCard';
 
@@ -47,7 +48,7 @@ export function StockWaste({
         {stockCard ? (
           <Card card={stockCard} label={drawLabel} onClick={onStockClick} />
         ) : (
-          <button
+          <Button
             aria-label={
               waste.length > 0 ? recycleLabel : 'Stock and waste are empty'
             }
@@ -58,10 +59,9 @@ export function StockWaste({
             }`}
             disabled={waste.length === 0}
             onClick={onStockClick}
-            type="button"
           >
             <span aria-hidden="true">↻</span>
-          </button>
+          </Button>
         )}
       </div>
 

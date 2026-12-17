@@ -6,6 +6,7 @@ import { playSound } from 'src/utils';
 import { SettingsMenu } from '.';
 
 vi.mock('src/utils', () => ({
+  playHoverSound: vi.fn(),
   playSound: vi.fn(),
 }));
 

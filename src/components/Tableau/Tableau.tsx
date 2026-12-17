@@ -1,6 +1,7 @@
 import type { Card as CardModel, DragData, Selection } from 'src/types';
 import { FACE_DOWN_MARGIN, FACE_UP_MARGIN } from 'src/utils/boardLayout';
 
+import { Button } from '../Button';
 import { Card } from '../Card';
 import { DraggableCard } from '../DraggableCard';
 
@@ -51,15 +52,14 @@ export function Tableau({
       role="group"
     >
       {cards.length === 0 ? (
-        <button
+        <Button
           aria-label={`Empty tableau column ${String(columnIndex + 1)}`}
           className="relative grid aspect-[5/7] w-full cursor-pointer place-items-center rounded-md border-2 border-dashed border-emerald-100/25 bg-emerald-950/20 text-2xl text-emerald-100/30 transition-colors hover:border-emerald-100/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:cursor-default disabled:hover:border-emerald-100/25"
           disabled={!hasSelection}
           onClick={onEmptyClick}
-          type="button"
         >
           <span aria-hidden="true">K</span>
-        </button>
+        </Button>
       ) : (
         cards.map((card, cardIndex) => {
           const style =

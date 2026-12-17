@@ -11,6 +11,10 @@ import type {
 import type { BoardProps } from '.';
 import { Board } from '.';
 
+vi.mock('src/utils/sound', () => ({
+  playHoverSound: vi.fn(),
+}));
+
 function card(suit: Suit, rank: number, faceUp = true): CardModel {
   return {
     id: `${suit}-${String(rank)}`,

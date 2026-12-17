@@ -1,6 +1,7 @@
 import type { Card as CardModel, Suit } from 'src/types';
 import { SUIT_NAMES, SUIT_SYMBOLS } from 'src/utils';
 
+import { Button } from '../Button';
 import { DraggableCard } from '../DraggableCard';
 
 export interface FoundationProps {
@@ -77,17 +78,16 @@ export function Foundation({
           viewTransitionName={`card-${cardUnderneath.id}`}
         />
       ) : (
-        <button
+        <Button
           aria-label={emptyLabel}
           className="relative grid aspect-[5/7] w-full cursor-pointer place-items-center rounded-md border-2 border-dashed border-emerald-100/25 bg-emerald-950/20 text-2xl text-emerald-100/30 transition-colors hover:border-emerald-100/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:cursor-default disabled:hover:border-emerald-100/25"
           disabled={!hasSelection}
           onClick={onEmptyClick}
-          type="button"
         >
           <span aria-hidden="true">
             {suit === null ? 'A' : SUIT_SYMBOLS[suit]}
           </span>
-        </button>
+        </Button>
       )}
     </div>
   );

@@ -1,6 +1,8 @@
 import type { LifetimeStats } from 'src/types';
 import { formatTime } from 'src/utils';
 
+import { Button } from '../Button';
+
 export interface WinDialogProps {
   elapsedSeconds: number;
   moves: number;
@@ -87,21 +89,17 @@ export function WinDialog({
         </div>
 
         <div className="mt-6 grid gap-2">
-          <button
+          <Button
             autoFocus
             className={PRIMARY_BUTTON_CLASS}
             onClick={onNewGame}
-            type="button"
           >
             Play again
-          </button>
-          <button
-            className={SECONDARY_BUTTON_CLASS}
-            onClick={onClose}
-            type="button"
-          >
+          </Button>
+
+          <Button className={SECONDARY_BUTTON_CLASS} onClick={onClose}>
             View board
-          </button>
+          </Button>
         </div>
       </div>
     </div>

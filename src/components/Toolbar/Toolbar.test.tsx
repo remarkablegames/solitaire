@@ -4,6 +4,11 @@ import { DEFAULT_SETTINGS } from 'src/utils';
 
 import { Toolbar } from '.';
 
+vi.mock('src/utils/sound', () => ({
+  playHoverSound: vi.fn(),
+  playSound: vi.fn(),
+}));
+
 function createProps() {
   return {
     drawCount: 3 as const,

@@ -3,6 +3,10 @@ import userEvent from '@testing-library/user-event';
 
 import { WinDialog } from '.';
 
+vi.mock('src/utils/sound', () => ({
+  playHoverSound: vi.fn(),
+}));
+
 function createProps() {
   return {
     elapsedSeconds: 65,

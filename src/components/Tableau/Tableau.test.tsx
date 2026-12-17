@@ -5,6 +5,10 @@ import type { Card as CardModel } from 'src/types';
 import type { DraggableCardProps } from '../DraggableCard';
 import { Tableau } from '.';
 
+vi.mock('src/utils/sound', () => ({
+  playHoverSound: vi.fn(),
+}));
+
 vi.mock('../DraggableCard', () => ({
   DraggableCard: ({
     card,
@@ -23,7 +27,6 @@ vi.mock('../DraggableCard', () => ({
       onClick={onClick}
       onDoubleClick={onDoubleClick}
       style={style}
-      type="button"
     />
   ),
 }));

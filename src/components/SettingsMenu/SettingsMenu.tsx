@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { AudioChannelSettings, Settings } from 'src/types';
 import { playSound } from 'src/utils';
 
+import { Button } from '../Button';
+
 export interface SettingsMenuProps {
   settings: Settings;
   onChange: (settings: Settings) => void;
@@ -33,17 +35,16 @@ function SettingsChannel({
   return (
     <div className="grid gap-2">
       <div className="flex items-center justify-between gap-3">
-        <button
+        <Button
           aria-pressed={settings.enabled}
           className={settings.enabled ? TOGGLE_ON_CLASS : TOGGLE_OFF_CLASS}
           onClick={() => {
             onChange({ ...settings, enabled: !settings.enabled });
             playSound('click');
           }}
-          type="button"
         >
           {label}
-        </button>
+        </Button>
 
         <span className="text-sm text-emerald-100/65">
           {settings.enabled ? 'On' : 'Off'}
@@ -103,7 +104,7 @@ export function SettingsMenu({ settings, onChange }: SettingsMenuProps) {
 
   return (
     <div className="relative" data-settings-menu="">
-      <button
+      <Button
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         aria-label="Settings"
@@ -113,10 +114,9 @@ export function SettingsMenu({ settings, onChange }: SettingsMenuProps) {
           playSound('click');
         }}
         title="Settings"
-        type="button"
       >
         <span aria-hidden="true">⚙</span>
-      </button>
+      </Button>
 
       {isOpen && (
         <div

@@ -12,6 +12,10 @@ import { getBoardHeightUnits, getCardMaxWidth } from 'src/utils';
 
 import { Board, type BoardProps } from '.';
 
+vi.mock('src/utils/sound', () => ({
+  playHoverSound: vi.fn(),
+}));
+
 const { dndState } = vi.hoisted(() => ({
   dndState: {
     source: null as DragData | null,

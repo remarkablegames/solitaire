@@ -1,6 +1,7 @@
 import type { DrawCount, Settings } from 'src/types';
 import { formatTime } from 'src/utils';
 
+import { Button } from '../Button';
 import { SettingsMenu } from '../SettingsMenu';
 
 export interface ToolbarProps {
@@ -42,41 +43,38 @@ export function Toolbar({
 }: ToolbarProps) {
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl bg-emerald-950/40 p-2 ring-1 ring-white/10 sm:gap-3 sm:p-3">
-      <button
+      <Button
         className={BUTTON_CLASS}
         aria-label="New Game"
         onClick={onNewGame}
         title="New Game"
-        type="button"
       >
         ＋<span className="hidden sm:inline"> New</span>
         <span className="hidden md:inline"> Game</span>
-      </button>
+      </Button>
 
-      <button
+      <Button
         className={BUTTON_CLASS}
         disabled={!canUndo}
         aria-label="Undo"
         onClick={onUndo}
         title="Undo"
-        type="button"
       >
         ↺<span className="hidden md:inline"> Undo</span>
-      </button>
+      </Button>
 
       {(canAutoFinish || isAutoFinishing) && (
-        <button
+        <Button
           className={AUTO_FINISH_BUTTON_CLASS}
           disabled={isAutoFinishing}
           onClick={onAutoFinish}
           title="Auto Finish"
-          type="button"
         >
           🏁
           <span className="hidden md:inline">
             {isAutoFinishing ? ' Finishing...' : ' Auto Finish'}
           </span>
-        </button>
+        </Button>
       )}
 
       <label className="flex items-center gap-2 px-1 text-sm font-medium text-emerald-50">

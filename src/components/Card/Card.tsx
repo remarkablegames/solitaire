@@ -98,12 +98,10 @@ export function Card({
       aria-label={label ?? getCardName(card)}
       aria-pressed={selected}
       className={`cursor-pointer ${classes}`}
-      data-hover-sound="off"
       onClick={onClick}
       onDoubleClick={onDoubleClick}
       ref={ref}
       style={cardStyle}
-      type="button"
     >
       {content}
     </button>

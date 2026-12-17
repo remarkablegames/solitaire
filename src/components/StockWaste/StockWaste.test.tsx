@@ -5,6 +5,10 @@ import type { Card as CardModel } from 'src/types';
 import type { DraggableCardProps } from '../DraggableCard';
 import { StockWaste } from '.';
 
+vi.mock('src/utils/sound', () => ({
+  playHoverSound: vi.fn(),
+}));
+
 vi.mock('../DraggableCard', () => ({
   DraggableCard: ({
     card,
@@ -21,7 +25,6 @@ vi.mock('../DraggableCard', () => ({
       data-view-transition-name={viewTransitionName}
       onClick={onClick}
       onDoubleClick={onDoubleClick}
-      type="button"
     />
   ),
 }));
