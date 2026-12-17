@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DEFAULT_SETTINGS } from 'src/constants';
+import { playSound } from 'src/utils';
 
 import { Toolbar } from '.';
 
@@ -8,6 +9,8 @@ vi.mock('src/utils/sound', () => ({
   playHoverSound: vi.fn(),
   playSound: vi.fn(),
 }));
+
+const mockedPlaySound = vi.mocked(playSound);
 
 function createProps() {
   return {
@@ -28,6 +31,10 @@ function createProps() {
 }
 
 describe('Toolbar', () => {
+  beforeEach(() => {
+    mockedPlaySound.mockReset();
+  });
+
   it('shows the game statistics', () => {
     render(<Toolbar {...createProps()} />);
 
@@ -76,6 +83,18 @@ describe('Toolbar', () => {
 
     await user.selectOptions(select, '3');
     expect(props.onDrawCountChange).toHaveBeenCalledWith(3);
+  });
+
+  it('plays the click sound when the draw count changes', async () => {
+    const user = userEvent.setup();
+    const props = createProps();
+    render(<Toolbar {...props} />);
+
+    const select = screen.getByRole('combobox', { name: 'Draw' });
+
+    await user.selectOptions(select, '1');
+
+    expect(mockedPlaySound).toHaveBeenCalledWith('click');
   });
 
   it('only offers auto finish when the game is ready', async () => {

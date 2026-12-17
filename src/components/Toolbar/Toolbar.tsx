@@ -1,5 +1,5 @@
 import type { DrawCount, Settings as SettingsType } from 'src/types';
-import { formatTime } from 'src/utils';
+import { formatTime, playSound } from 'src/utils';
 
 import { Button } from '../Button';
 import { Settings } from '../Settings';
@@ -84,6 +84,7 @@ export function Toolbar({
           className="cursor-pointer rounded-md bg-emerald-950 px-2 py-1.5 text-sm font-semibold text-emerald-50 ring-1 ring-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
           onChange={(event) => {
             onDrawCountChange(event.target.value === '1' ? 1 : 3);
+            playSound('click');
           }}
           value={drawCount}
           title="Draw"
