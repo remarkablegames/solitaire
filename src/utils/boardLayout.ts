@@ -8,9 +8,6 @@ const ROW_GAP_RATIO = 0.25;
 const VIEWPORT_CHROME = '16rem';
 const MIN_CARD_WIDTH = '3.25rem';
 
-export const FACE_UP_MARGIN = `-${String(FACE_UP_MARGIN_PERCENT)}%`;
-export const FACE_DOWN_MARGIN = `-${String(FACE_DOWN_MARGIN_PERCENT)}%`;
-
 export function getColumnHeightUnits(cards: readonly Card[]): number {
   return cards
     .slice(1)

@@ -1,7 +1,6 @@
 import { Howl } from 'howler';
+import { DEFAULT_SETTINGS } from 'src/constants';
 import type { AudioChannelSettings } from 'src/types';
-
-import { DEFAULT_SETTINGS } from './settings';
 
 let howl: Howl | null = null;
 let settings: AudioChannelSettings = DEFAULT_SETTINGS.music;

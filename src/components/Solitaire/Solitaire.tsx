@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { SUIT_NAMES } from 'src/constants';
 import { useAudioSettings, useSolitaire } from 'src/hooks';
 import type {
   Card,
@@ -14,7 +15,6 @@ import {
   getFoundationMove,
   getPickUpCards,
   playSound,
-  SUIT_NAMES,
 } from 'src/utils';
 
 import { Board } from '../Board';

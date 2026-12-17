@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { DEFAULT_SETTINGS } from 'src/utils';
+import { DEFAULT_SETTINGS } from 'src/constants';
 
 import { Toolbar } from '.';
 

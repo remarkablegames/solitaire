@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
+import { DEFAULT_SETTINGS } from 'src/constants';
 import type {
   AudioChannelSettings,
   Destination,
@@ -15,7 +16,6 @@ import type {
 import {
   canAutoFinish,
   createGame,
-  DEFAULT_SETTINGS,
   gameReducer,
   getAutoFinishMoves,
   playSound,

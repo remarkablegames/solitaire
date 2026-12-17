@@ -1,20 +1,7 @@
+import { SUIT_NAMES } from 'src/constants';
 import type { Card, Suit } from 'src/types';
 
 export const SUITS: readonly Suit[] = ['spades', 'hearts', 'clubs', 'diamonds'];
-
-export const SUIT_NAMES: Record<Suit, string> = {
-  clubs: 'Clubs',
-  diamonds: 'Diamonds',
-  hearts: 'Hearts',
-  spades: 'Spades',
-};
-
-export const SUIT_SYMBOLS: Record<Suit, string> = {
-  clubs: '♣',
-  diamonds: '♦',
-  hearts: '♥',
-  spades: '♠',
-};
 
 export const RANKS: readonly number[] = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,

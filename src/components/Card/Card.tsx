@@ -1,10 +1,6 @@
+import { SUIT_SYMBOLS } from 'src/constants';
 import type { Card as CardModel } from 'src/types';
-import {
-  getCardName,
-  getRankDisplay,
-  isRedSuit,
-  SUIT_SYMBOLS,
-} from 'src/utils';
+import { getCardName, getRankDisplay, isRedSuit } from 'src/utils';
 
 export interface CardProps {
   card: CardModel;

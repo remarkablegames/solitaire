@@ -1,5 +1,5 @@
+import { SUIT_NAMES, SUIT_SYMBOLS } from 'src/constants';
 import type { Card as CardModel, Suit } from 'src/types';
-import { SUIT_NAMES, SUIT_SYMBOLS } from 'src/utils';
 
 import { Button } from '../Button';
 import { DraggableCard } from '../DraggableCard';

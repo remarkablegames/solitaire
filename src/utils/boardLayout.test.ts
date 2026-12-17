@@ -1,8 +1,7 @@
+import { FACE_DOWN_MARGIN, FACE_UP_MARGIN } from 'src/constants';
 import type { Card } from 'src/types';
 
 import {
-  FACE_DOWN_MARGIN,
-  FACE_UP_MARGIN,
   getBoardHeightUnits,
   getCardMaxWidth,
   getColumnHeightUnits,

@@ -1,3 +1,5 @@
+import { SUIT_NAMES, SUIT_SYMBOLS } from 'src/constants';
+
 import {
   createDeck,
   getCardName,
@@ -6,8 +8,6 @@ import {
   isRedSuit,
   RANKS,
   shuffle,
-  SUIT_NAMES,
-  SUIT_SYMBOLS,
   SUITS,
 } from './deck';
 

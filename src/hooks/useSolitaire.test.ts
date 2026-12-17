@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
+import { DEFAULT_SETTINGS } from 'src/constants';
 import type {
   Card as CardModel,
   FoundationPile,
@@ -7,7 +8,7 @@ import type {
   Settings,
   Suit,
 } from 'src/types';
-import { createGame, DEFAULT_SETTINGS } from 'src/utils';
+import { createGame } from 'src/utils';
 
 import {
   loadGame,

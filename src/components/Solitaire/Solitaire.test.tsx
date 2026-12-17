@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { DEFAULT_SETTINGS } from 'src/constants';
 import type { SolitaireController } from 'src/hooks';
 import type {
   Card as CardModel,
@@ -8,7 +9,7 @@ import type {
   GameState,
   Suit,
 } from 'src/types';
-import { DEFAULT_SETTINGS, playSound } from 'src/utils';
+import { playSound } from 'src/utils';
 
 import type { BoardProps } from '../Board';
 import { Solitaire } from '.';

@@ -1,5 +1,5 @@
+import { FACE_DOWN_MARGIN, FACE_UP_MARGIN } from 'src/constants';
 import type { Card as CardModel, DragData, Selection } from 'src/types';
-import { FACE_DOWN_MARGIN, FACE_UP_MARGIN } from 'src/utils/boardLayout';
 
 import { Button } from '../Button';
 import { Card } from '../Card';
