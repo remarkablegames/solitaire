@@ -71,36 +71,44 @@ export function StockWaste({
         role="group"
       >
         {visibleWaste.length > 0 ? (
-          visibleWaste.map((card, index) => {
-            const cardIndex = firstVisibleIndex + index;
-            const style =
-              index === 0 ? undefined : { left: `${String(index * 25)}%` };
+          <>
+            {visibleWaste.map((card, index) => {
+              const cardIndex = firstVisibleIndex + index;
+              const style =
+                index === 0 ? undefined : { left: `${String(index * 25)}%` };
 
-            return (
-              <div
-                className="absolute top-0 w-full"
-                key={card.id}
-                style={style}
-              >
-                {cardIndex === waste.length - 1 ? (
-                  wasteDragging ? null : (
-                    <DraggableCard
-                      card={card}
-                      cardIndex={cardIndex}
-                      dragging={wasteDragging}
-                      onClick={onWasteClick}
-                      onDoubleClick={onWasteDoubleClick}
-                      selected={wasteSelected}
-                      source={{ kind: 'waste' }}
-                      viewTransitionName={`card-${card.id}`}
-                    />
-                  )
-                ) : (
-                  <Card card={card} />
-                )}
+              return (
+                <div
+                  className="absolute top-0 w-full"
+                  key={card.id}
+                  style={style}
+                >
+                  {cardIndex === waste.length - 1 ? (
+                    wasteDragging ? null : (
+                      <DraggableCard
+                        card={card}
+                        cardIndex={cardIndex}
+                        dragging={wasteDragging}
+                        onClick={onWasteClick}
+                        onDoubleClick={onWasteDoubleClick}
+                        selected={wasteSelected}
+                        source={{ kind: 'waste' }}
+                        viewTransitionName={`card-${card.id}`}
+                      />
+                    )
+                  ) : (
+                    <Card card={card} />
+                  )}
+                </div>
+              );
+            })}
+
+            {drawCount === 1 && wasteDragging && waste.length >= 2 && (
+              <div className="absolute top-0 w-full">
+                <Card card={waste[waste.length - 2]} />
               </div>
-            );
-          })
+            )}
+          </>
         ) : (
           <div aria-hidden="true" className={PLACEHOLDER_CLASS}>
             <span>♦</span>

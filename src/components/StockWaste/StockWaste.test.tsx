@@ -195,4 +195,22 @@ describe('StockWaste', () => {
       screen.queryByRole('button', { name: 'draggable hearts-3' }),
     ).not.toBeInTheDocument();
   });
+
+  it('reveals the card beneath the top waste card while dragging when drawing one', () => {
+    const props = {
+      ...createProps(),
+      drawCount: 1 as const,
+      waste: [wasteCard, secondWasteCard],
+      wasteDragging: true,
+    };
+    render(<StockWaste {...props} />);
+
+    const wastePile = screen.getByRole('group', { name: 'Waste pile' });
+
+    expect(
+      screen.queryByRole('button', { name: 'draggable hearts-3' }),
+    ).not.toBeInTheDocument();
+
+    expect(wastePile.querySelector('div[aria-hidden="true"]')).not.toBeNull();
+  });
 });
