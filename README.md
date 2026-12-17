@@ -12,6 +12,8 @@
 
 Play in your browser:
 
+- [Wavedash](https://wavedash.com/games/klondike)
+- [itch.io](https://remarkablegames.itch.io/solitaire)
 - [remarkablegames](https://remarkablegames.org/solitaire/)
 
 Or download for desktop:
