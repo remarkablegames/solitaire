@@ -94,7 +94,7 @@ export function Toolbar({
       </label>
 
       <dl className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <div className="flex items-baseline gap-1.5">
+        <div className="hidden items-baseline gap-1.5 sm:flex">
           <dt className="text-emerald-100/65">Score</dt>
           <dd className="font-semibold text-emerald-50 tabular-nums">
             {score}
@@ -106,7 +106,7 @@ export function Toolbar({
             {formatTime(elapsedSeconds)}
           </dd>
         </div>
-        <div className="flex items-baseline gap-1.5">
+        <div className="hidden items-baseline gap-1.5 sm:flex">
           <dt className="text-emerald-100/65">Moves</dt>
           <dd className="font-semibold text-emerald-50 tabular-nums">
             {moves}

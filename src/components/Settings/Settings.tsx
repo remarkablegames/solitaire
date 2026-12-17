@@ -10,7 +10,7 @@ interface SettingsProps {
 }
 
 const GEAR_BUTTON_CLASS =
-  'cursor-pointer rounded-md bg-white/10 px-3 py-2 text-base leading-none text-emerald-50 ring-1 ring-white/20 transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300';
+  'cursor-pointer rounded-md bg-white/10 p-2 text-base leading-none text-emerald-50 ring-1 ring-white/20 transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300';
 
 const TOGGLE_BUTTON_CLASS =
   'cursor-pointer rounded-md px-2.5 py-1.5 text-sm font-semibold ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300';
