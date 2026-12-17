@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { SUIT_NAMES } from 'src/constants';
-import { useAudioSettings, useSolitaire } from 'src/hooks';
+import { useSettings, useSolitaire } from 'src/hooks';
 import type {
   Card,
   Destination,
@@ -64,7 +64,7 @@ export function Solitaire() {
     autoFinish,
     updateSettings,
   } = useSolitaire();
-  useAudioSettings(settings);
+  useSettings(settings);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const [winDismissed, setWinDismissed] = useState(false);

@@ -7,7 +7,7 @@ import {
   playMusic,
 } from 'src/utils';
 
-export function useAudioSettings(settings: Settings): void {
+export function useSettings(settings: Settings): void {
   useEffect(() => {
     configureSound(settings.sound);
   }, [settings.sound]);

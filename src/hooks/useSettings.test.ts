@@ -7,7 +7,7 @@ import {
   playMusic,
 } from 'src/utils';
 
-import { useAudioSettings } from './useAudioSettings';
+import { useSettings } from './useSettings';
 
 vi.mock('src/utils', () => ({
   configureMusic: vi.fn(),
@@ -21,7 +21,7 @@ const settings: Settings = {
   music: { enabled: true, volume: 0.5 },
 };
 
-describe('useAudioSettings', () => {
+describe('useSettings', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     Object.defineProperty(document, 'hidden', {
@@ -33,7 +33,7 @@ describe('useAudioSettings', () => {
   it('applies settings and updates changed channels', () => {
     const { rerender } = renderHook(
       ({ value }: { value: Settings }) => {
-        useAudioSettings(value);
+        useSettings(value);
       },
       { initialProps: { value: settings } },
     );
@@ -55,7 +55,7 @@ describe('useAudioSettings', () => {
 
   it('pauses music while hidden and resumes when visible', () => {
     renderHook(() => {
-      useAudioSettings(settings);
+      useSettings(settings);
     });
 
     Object.defineProperty(document, 'hidden', {
@@ -78,7 +78,7 @@ describe('useAudioSettings', () => {
 
   it('removes the visibility listener on unmount', () => {
     const { unmount } = renderHook(() => {
-      useAudioSettings(settings);
+      useSettings(settings);
     });
 
     unmount();
