@@ -29,7 +29,7 @@ Or download for desktop:
 
 ## Features
 
-- **Card game**: classic 7-column Klondike deal with stock/waste, 4 foundations, draw 1/3 toggle (default 3).
+- **Card game**: classic 7-column Klondike deal with stock/waste, 4 foundations, and draw 1 or 3 cards.
 - **Controls**: click/tap select-then-destination, double-click to foundation, <kbd>Escape</kbd> to cancel selection, and double-click to auto-place card.
 - **Undo, score, and timer**: undo any move, track your score and moves, and start a new game at any time.
 - **Auto finish**: when every remaining card can go to the foundations, this button appears in the toolbar and clicking it moves the cards home.
