@@ -70,11 +70,11 @@ export function Card({
   className,
   viewTransitionName,
 }: CardProps) {
-  const classes = `relative block aspect-[5/7] w-full shrink-0 rounded-md border-2 border-slate-400 bg-white shadow-md transition-shadow select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+  const classes = `relative block aspect-[5/7] w-full shrink-0 rounded-md border-2 border-slate-400 bg-white shadow-md transition-all duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
     selected
       ? 'z-10 ring-2 ring-amber-300 ring-offset-2 ring-offset-emerald-950'
       : ''
-  } ${dragging ? 'opacity-40' : ''} ${className ?? ''}`;
+  } ${dragging ? 'opacity-40' : ''} ${!dragging ? 'hover:-translate-y-1 hover:shadow-lg' : ''} ${className ?? ''}`;
   const cardStyle = viewTransitionName
     ? { ...style, viewTransitionName }
     : style;
