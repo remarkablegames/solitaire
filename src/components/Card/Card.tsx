@@ -3,7 +3,6 @@ import {
   getCardName,
   getRankDisplay,
   isRedSuit,
-  playHoverSound,
   SUIT_SYMBOLS,
 } from 'src/utils';
 
@@ -99,13 +98,9 @@ export function Card({
       aria-label={label ?? getCardName(card)}
       aria-pressed={selected}
       className={`cursor-pointer ${classes}`}
+      data-hover-sound="off"
       onClick={onClick}
       onDoubleClick={onDoubleClick}
-      onPointerEnter={(event) => {
-        if (event.pointerType === 'mouse') {
-          playHoverSound();
-        }
-      }}
       ref={ref}
       style={cardStyle}
       type="button"

@@ -1,16 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import type { Card as CardModel } from 'src/types';
-import { playHoverSound } from 'src/utils';
 
 import { Card } from '.';
-
-vi.mock('src/utils/sound', () => ({
-  playHoverSound: vi.fn(),
-}));
-
-const mockedPlayHoverSound = vi.mocked(playHoverSound);
 
 const aceOfSpades: CardModel = {
   id: 'spades-1',
@@ -34,10 +27,6 @@ const hiddenCard: CardModel = {
 };
 
 describe('Card', () => {
-  beforeEach(() => {
-    mockedPlayHoverSound.mockReset();
-  });
-
   it('renders face-up cards as labelled buttons with red and black faces', () => {
     render(
       <>
@@ -160,16 +149,5 @@ describe('Card', () => {
     expect(ref.current).toBe(
       screen.getByRole('button', { name: 'Ace of spades' }),
     );
-  });
-
-  it('plays the hover sound for mouse pointers only', () => {
-    render(<Card card={aceOfSpades} onClick={vi.fn()} />);
-    const button = screen.getByRole('button', { name: 'Ace of spades' });
-
-    fireEvent.pointerEnter(button, { pointerType: 'mouse' });
-    expect(mockedPlayHoverSound).toHaveBeenCalledTimes(1);
-
-    fireEvent.pointerEnter(button, { pointerType: 'touch' });
-    expect(mockedPlayHoverSound).toHaveBeenCalledTimes(1);
   });
 });

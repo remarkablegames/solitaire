@@ -39,6 +39,7 @@ vi.mock('src/utils/music', () => ({
 
 vi.mock('src/utils/sound', () => ({
   configureSound: vi.fn(),
+  playHoverSound: vi.fn(),
   playSound: vi.fn(),
 }));
 
