@@ -42,7 +42,7 @@ export function Toolbar({
   onSettingsChange,
 }: ToolbarProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-emerald-950/40 p-2 ring-1 ring-white/10 sm:gap-3 sm:p-3">
+    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-emerald-950/40 p-2 ring-1 ring-white/10">
       <Button
         className={BUTTON_CLASS}
         aria-label="New Game"

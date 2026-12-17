@@ -228,10 +228,7 @@ export function Solitaire() {
       aria-label="Klondike Solitaire"
       className="relative flex flex-1 flex-col"
     >
-      <div
-        className="flex flex-1 flex-col gap-3 sm:gap-4"
-        inert={showWinDialog}
-      >
+      <div className="flex flex-1 flex-col gap-2" inert={showWinDialog}>
         <Toolbar
           canAutoFinish={canAutoFinish}
           canUndo={state.history.length > 0}
