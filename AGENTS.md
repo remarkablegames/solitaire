@@ -37,7 +37,7 @@ description: Expert TypeScript developer for this React game
 
 - `src` (alias for absolute imports): features, utils, types, tests
 - `public`: assets
-- Use a concern-based project structure, not feature folders; place code by technical responsibility (`components`, `hooks`, `services`, `utils`, `types`, etc.)
+- Use a concern-based project structure, not feature folders; place code by technical responsibility (`constants`, `components`, `hooks`, `services`, `utils`, `types`, etc.)
 
 ```
 src/components/ComponentName/
