@@ -1,8 +1,15 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Settings } from 'src/types';
+import { playSound } from 'src/utils';
 
 import { SettingsMenu } from '.';
+
+vi.mock('src/utils', () => ({
+  playSound: vi.fn(),
+}));
+
+const mockedPlaySound = vi.mocked(playSound);
 
 function createSettings(): Settings {
   return {
@@ -26,6 +33,10 @@ async function openMenu(): Promise<HTMLElement> {
 }
 
 describe('SettingsMenu', () => {
+  beforeEach(() => {
+    mockedPlaySound.mockReset();
+  });
+
   it('starts closed and opens and closes from the gear button', async () => {
     render(<SettingsMenu {...createProps()} />);
 
@@ -40,6 +51,7 @@ describe('SettingsMenu', () => {
 
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+    expect(mockedPlaySound).toHaveBeenCalledWith('click');
     expect(screen.getByRole('button', { name: 'Sound' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -58,6 +70,7 @@ describe('SettingsMenu', () => {
     await userEvent.setup().click(trigger);
 
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(mockedPlaySound).toHaveBeenCalledTimes(2);
     expect(
       screen.queryByRole('dialog', { name: 'Settings' }),
     ).not.toBeInTheDocument();
@@ -68,6 +81,7 @@ describe('SettingsMenu', () => {
     const props = createProps();
     render(<SettingsMenu {...props} />);
     await openMenu();
+    mockedPlaySound.mockClear();
 
     await user.click(screen.getByRole('button', { name: 'Sound' }));
 
@@ -75,6 +89,7 @@ describe('SettingsMenu', () => {
       ...props.settings,
       sound: { enabled: false, volume: 0.5 },
     });
+    expect(mockedPlaySound).toHaveBeenCalledWith('click');
 
     await user.click(screen.getByRole('button', { name: 'Music' }));
 
@@ -82,6 +97,7 @@ describe('SettingsMenu', () => {
       ...props.settings,
       music: { enabled: false, volume: 0.5 },
     });
+    expect(mockedPlaySound).toHaveBeenCalledTimes(2);
   });
 
   it('updates sound and music volumes', async () => {

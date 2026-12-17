@@ -16,8 +16,11 @@ const SOUND_SRC: Record<SoundId, string> = {
   success: 'sounds/success.mp3',
 };
 
+const HOVER_THROTTLE_MS = 150;
+
 const howls = new Map<SoundId, Howl>();
 let settings: AudioChannelSettings = DEFAULT_SETTINGS.sound;
+let lastHoverAt = -Infinity;
 
 function getHowl(id: SoundId): Howl {
   const existing = howls.get(id);
@@ -48,4 +51,15 @@ export function playSound(id: SoundId): void {
   }
 
   getHowl(id).play();
+}
+
+export function playHoverSound(): void {
+  const now = Date.now();
+
+  if (now - lastHoverAt < HOVER_THROTTLE_MS) {
+    return;
+  }
+
+  lastHoverAt = now;
+  playSound('hover');
 }

@@ -17,6 +17,7 @@ vi.mock('howler', () => ({
 }));
 
 let playSound!: (id: SoundId) => void;
+let playHoverSound!: () => void;
 let configureSound!: (settings: AudioChannelSettings) => void;
 
 beforeEach(async () => {
@@ -26,6 +27,7 @@ beforeEach(async () => {
   vi.resetModules();
   const sound = await import('./sound');
   playSound = sound.playSound;
+  playHoverSound = sound.playHoverSound;
   configureSound = sound.configureSound;
 });
 
@@ -63,6 +65,29 @@ describe('playSound', () => {
     playSound('click');
 
     expect(Howl).not.toHaveBeenCalled();
+  });
+});
+
+describe('playHoverSound', () => {
+  it('throttles repeated hover sounds', () => {
+    const dateNow = vi.spyOn(Date, 'now');
+    dateNow.mockReturnValue(1000);
+
+    playHoverSound();
+
+    expect(playMocks[0]).toHaveBeenCalledTimes(1);
+
+    dateNow.mockReturnValue(1100);
+    playHoverSound();
+
+    expect(playMocks[0]).toHaveBeenCalledTimes(1);
+
+    dateNow.mockReturnValue(1200);
+    playHoverSound();
+
+    expect(playMocks[0]).toHaveBeenCalledTimes(2);
+
+    dateNow.mockRestore();
   });
 });
 

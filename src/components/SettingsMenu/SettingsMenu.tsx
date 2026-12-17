@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { AudioChannelSettings, Settings } from 'src/types';
+import { playSound } from 'src/utils';
 
 export interface SettingsMenuProps {
   settings: Settings;
@@ -37,6 +38,7 @@ function SettingsChannel({
           className={settings.enabled ? TOGGLE_ON_CLASS : TOGGLE_OFF_CLASS}
           onClick={() => {
             onChange({ ...settings, enabled: !settings.enabled });
+            playSound('click');
           }}
           type="button"
         >
@@ -108,6 +110,7 @@ export function SettingsMenu({ settings, onChange }: SettingsMenuProps) {
         className={GEAR_BUTTON_CLASS}
         onClick={() => {
           setIsOpen((open) => !open);
+          playSound('click');
         }}
         title="Settings"
         type="button"
