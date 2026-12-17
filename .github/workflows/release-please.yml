@@ -77,6 +77,8 @@ jobs:
           app-name: ${{ steps.vars.outputs.app_name }}
           app-version: ${{ steps.vars.outputs.version }}
           window-title: ${{ steps.vars.outputs.window_title }}
+          window-width: 920
+          window-height: 920
           icon-path: public/logo.svg
         env:
           APPLE_SIGNING_IDENTITY: '-'
