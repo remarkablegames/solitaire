@@ -91,7 +91,7 @@ export function Toolbar({
           title="Draw"
         >
           <option value={1}>1 card</option>
-          <option value={3}>3 cards</option>
+          <option value={3}>3 card</option>
         </select>
       </label>
 
