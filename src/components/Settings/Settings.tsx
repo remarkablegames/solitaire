@@ -4,7 +4,7 @@ import { playSound } from 'src/utils';
 
 import { Button } from '../Button';
 
-export interface SettingsMenuProps {
+interface SettingsProps {
   settings: Settings;
   onChange: (settings: Settings) => void;
 }
@@ -69,7 +69,7 @@ function SettingsChannel({
   );
 }
 
-export function SettingsMenu({ settings, onChange }: SettingsMenuProps) {
+export function Settings({ settings, onChange }: SettingsProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {

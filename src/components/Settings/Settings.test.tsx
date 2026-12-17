@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { Settings } from 'src/types';
+import type { Settings as SettingsType } from 'src/types';
 import { playSound } from 'src/utils';
 
-import { SettingsMenu } from '.';
+import { Settings } from '.';
 
 vi.mock('src/utils', () => ({
   playHoverSound: vi.fn(),
@@ -12,7 +12,7 @@ vi.mock('src/utils', () => ({
 
 const mockedPlaySound = vi.mocked(playSound);
 
-function createSettings(): Settings {
+function createSettings(): SettingsType {
   return {
     sound: { enabled: true, volume: 0.5 },
     music: { enabled: true, volume: 0.5 },
@@ -33,13 +33,13 @@ async function openMenu(): Promise<HTMLElement> {
   return trigger;
 }
 
-describe('SettingsMenu', () => {
+describe('Settings', () => {
   beforeEach(() => {
     mockedPlaySound.mockReset();
   });
 
   it('starts closed and opens and closes from the gear button', async () => {
-    render(<SettingsMenu {...createProps()} />);
+    render(<Settings {...createProps()} />);
 
     const trigger = screen.getByRole('button', { name: 'Settings' });
     expect(trigger).toBeVisible();
@@ -80,7 +80,7 @@ describe('SettingsMenu', () => {
   it('toggles sound and music independently', async () => {
     const user = userEvent.setup();
     const props = createProps();
-    render(<SettingsMenu {...props} />);
+    render(<Settings {...props} />);
     await openMenu();
     mockedPlaySound.mockClear();
 
@@ -103,7 +103,7 @@ describe('SettingsMenu', () => {
 
   it('updates sound and music volumes', async () => {
     const props = createProps();
-    render(<SettingsMenu {...props} />);
+    render(<Settings {...props} />);
     await openMenu();
 
     fireEvent.change(screen.getByRole('slider', { name: 'Sound volume' }), {
@@ -128,14 +128,14 @@ describe('SettingsMenu', () => {
   it('reflects disabled settings and toggles them back on', async () => {
     const user = userEvent.setup();
     const props = createProps();
-    const { rerender } = render(<SettingsMenu {...props} />);
+    const { rerender } = render(<Settings {...props} />);
     await openMenu();
 
-    const disabled: Settings = {
+    const disabled: SettingsType = {
       sound: { enabled: false, volume: 0.5 },
       music: { enabled: false, volume: 1 },
     };
-    rerender(<SettingsMenu {...props} settings={disabled} />);
+    rerender(<Settings {...props} settings={disabled} />);
 
     expect(screen.getByRole('button', { name: 'Sound' })).toHaveAttribute(
       'aria-pressed',
@@ -156,7 +156,7 @@ describe('SettingsMenu', () => {
   });
 
   it('closes on Escape without closing on other keys', async () => {
-    render(<SettingsMenu {...createProps()} />);
+    render(<Settings {...createProps()} />);
     await openMenu();
 
     fireEvent.keyDown(document, { key: 'Enter' });
@@ -170,7 +170,7 @@ describe('SettingsMenu', () => {
 
   it('stays open on inside clicks and closes on outside clicks', async () => {
     const user = userEvent.setup();
-    render(<SettingsMenu {...createProps()} />);
+    render(<Settings {...createProps()} />);
     await openMenu();
 
     await user.click(screen.getByRole('heading', { name: 'Audio' }));
@@ -183,7 +183,7 @@ describe('SettingsMenu', () => {
   });
 
   it('closes when a mouse down target is not an element', async () => {
-    render(<SettingsMenu {...createProps()} />);
+    render(<Settings {...createProps()} />);
     await openMenu();
 
     fireEvent.mouseDown(document);

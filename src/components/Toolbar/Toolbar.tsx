@@ -1,15 +1,15 @@
-import type { DrawCount, Settings } from 'src/types';
+import type { DrawCount, Settings as SettingsType } from 'src/types';
 import { formatTime } from 'src/utils';
 
 import { Button } from '../Button';
-import { SettingsMenu } from '../SettingsMenu';
+import { Settings } from '../Settings';
 
 export interface ToolbarProps {
   drawCount: DrawCount;
   elapsedSeconds: number;
   moves: number;
   score: number;
-  settings: Settings;
+  settings: SettingsType;
   canUndo: boolean;
   canAutoFinish: boolean;
   isAutoFinishing: boolean;
@@ -17,7 +17,7 @@ export interface ToolbarProps {
   onUndo: () => void;
   onDrawCountChange: (drawCount: DrawCount) => void;
   onAutoFinish: () => void;
-  onSettingsChange: (settings: Settings) => void;
+  onSettingsChange: (settings: SettingsType) => void;
 }
 
 const BUTTON_CLASS =
@@ -114,7 +114,7 @@ export function Toolbar({
         </div>
       </dl>
 
-      <SettingsMenu onChange={onSettingsChange} settings={settings} />
+      <Settings onChange={onSettingsChange} settings={settings} />
     </div>
   );
 }
