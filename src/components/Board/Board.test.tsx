@@ -64,9 +64,8 @@ function makeState(overrides: Partial<GameState> = {}): GameState {
     tableau: [[], [], [], [], [], [], []],
     score: 0,
     moves: 0,
+    elapsedSeconds: 0,
     status: 'playing',
-    startedAt: null,
-    finishedAt: null,
     stats: {
       gamesWon: 0,
       bestTimeSeconds: null,

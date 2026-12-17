@@ -52,9 +52,8 @@ function createTestState(overrides: Partial<GameState> = {}): GameState {
     tableau: [[], [], [], [], [], [], []],
     score: 0,
     moves: 0,
+    elapsedSeconds: 0,
     status: 'playing',
-    startedAt: null,
-    finishedAt: null,
     stats: {
       gamesWon: 0,
       bestTimeSeconds: null,
@@ -69,10 +68,7 @@ function fullSuit(suit: Suit): Card[] {
   return RANKS.map((rank) => card(suit, rank));
 }
 
-function nearWinState(
-  stats?: LifetimeStats,
-  startedAt: number | null = 1000,
-): GameState {
+function nearWinState(stats?: LifetimeStats, elapsedSeconds = 10): GameState {
   return createTestState({
     foundations: [
       pile('clubs', fullSuit('clubs')),
@@ -82,7 +78,7 @@ function nearWinState(
     ],
     tableau: [[card('spades', 13)], [], [], [], [], [], []],
     moves: 20,
-    startedAt,
+    elapsedSeconds,
     stats: stats ?? {
       gamesWon: 0,
       bestTimeSeconds: null,
@@ -499,8 +495,7 @@ describe('createGame', () => {
     expect(game.score).toBe(0);
     expect(game.moves).toBe(0);
     expect(game.status).toBe('playing');
-    expect(game.startedAt).toBeNull();
-    expect(game.finishedAt).toBeNull();
+    expect(game.elapsedSeconds).toBe(0);
     expect(game.history).toEqual([]);
     expect(game.stats).toEqual({
       gamesWon: 0,
@@ -568,19 +563,15 @@ describe('move', () => {
     const state = createTestState({
       tableau: [[hidden, moving], [target], [], [], [], [], []],
     });
-    const next = move(
-      state,
-      { kind: 'tableau', index: 0 },
-      1,
-      { kind: 'tableau', index: 1 },
-      1000,
-    );
+    const next = move(state, { kind: 'tableau', index: 0 }, 1, {
+      kind: 'tableau',
+      index: 1,
+    });
 
     expect(next.tableau[0]).toEqual([{ ...hidden, faceUp: true }]);
     expect(next.tableau[1]).toEqual([target, moving]);
     expect(next.score).toBe(5);
     expect(next.moves).toBe(1);
-    expect(next.startedAt).toBe(1000);
     expect(next.history).toHaveLength(1);
     expect(state.tableau[0][0].faceUp).toBe(false);
   });
@@ -596,19 +587,16 @@ describe('move', () => {
         [],
         [],
       ],
-      startedAt: 500,
+      elapsedSeconds: 5,
       score: 12,
     });
-    const next = move(
-      state,
-      { kind: 'tableau', index: 0 },
-      1,
-      { kind: 'tableau', index: 1 },
-      1000,
-    );
+    const next = move(state, { kind: 'tableau', index: 0 }, 1, {
+      kind: 'tableau',
+      index: 1,
+    });
 
     expect(next.score).toBe(12);
-    expect(next.startedAt).toBe(500);
+    expect(next.elapsedSeconds).toBe(5);
     expect(next.tableau[0]).toEqual([card('hearts', 8)]);
     expect(next.tableau[1]).toEqual([card('diamonds', 8), card('spades', 7)]);
   });
@@ -618,51 +606,40 @@ describe('move', () => {
       waste: [card('clubs', 9), card('spades', 7)],
       tableau: [[card('hearts', 8)], [], [], [], [], [], []],
     });
-    const next = move(
-      state,
-      { kind: 'waste' },
-      1,
-      { kind: 'tableau', index: 0 },
-      2000,
-    );
+    const next = move(state, { kind: 'waste' }, 1, {
+      kind: 'tableau',
+      index: 0,
+    });
 
     expect(next.waste).toEqual([card('clubs', 9)]);
     expect(next.tableau[0]).toEqual([card('hearts', 8), card('spades', 7)]);
     expect(next.score).toBe(5);
     expect(next.moves).toBe(1);
-    expect(next.startedAt).toBe(2000);
   });
 
   it('scores tableau to foundation moves', () => {
     const state = createTestState({
       tableau: [[card('spades', 1)], [], [], [], [], [], []],
     });
-    const next = move(
-      state,
-      { kind: 'tableau', index: 0 },
-      0,
-      { kind: 'foundation', index: 0 },
-      3000,
-    );
+    const next = move(state, { kind: 'tableau', index: 0 }, 0, {
+      kind: 'foundation',
+      index: 0,
+    });
 
     expect(next.tableau[0]).toEqual([]);
     expect(next.foundations[0]).toEqual(pile('spades', [card('spades', 1)]));
     expect(next.score).toBe(10);
     expect(next.status).toBe('playing');
-    expect(next.startedAt).toBe(3000);
   });
 
   it('scores waste to foundation moves', () => {
     const state = createTestState({
       waste: [card('hearts', 1)],
     });
-    const next = move(
-      state,
-      { kind: 'waste' },
-      0,
-      { kind: 'foundation', index: 2 },
-      4000,
-    );
+    const next = move(state, { kind: 'waste' }, 0, {
+      kind: 'foundation',
+      index: 2,
+    });
 
     expect(next.waste).toEqual([]);
     expect(next.foundations[2]).toEqual(pile('hearts', [card('hearts', 1)]));
@@ -680,13 +657,10 @@ describe('move', () => {
       tableau: [[card('hearts', 3)], [], [], [], [], [], []],
       score: 20,
     });
-    const next = move(
-      state,
-      { kind: 'foundation', index: 0 },
-      1,
-      { kind: 'tableau', index: 0 },
-      5000,
-    );
+    const next = move(state, { kind: 'foundation', index: 0 }, 1, {
+      kind: 'tableau',
+      index: 0,
+    });
 
     expect(next.foundations[0]).toEqual(pile('spades', [card('spades', 1)]));
     expect(next.tableau[0]).toEqual([card('hearts', 3), card('spades', 2)]);
@@ -704,13 +678,10 @@ describe('move', () => {
       score: 20,
     });
 
-    const swapped = move(
-      state,
-      { kind: 'foundation', index: 0 },
-      0,
-      { kind: 'foundation', index: 1 },
-      6000,
-    );
+    const swapped = move(state, { kind: 'foundation', index: 0 }, 0, {
+      kind: 'foundation',
+      index: 1,
+    });
 
     expect(swapped.foundations[0]).toEqual(pile('spades'));
     expect(swapped.foundations[1]).toEqual(pile('hearts', [card('hearts', 1)]));
@@ -723,13 +694,10 @@ describe('move', () => {
     expect(restored.foundations).toEqual(state.foundations);
     expect(restored.score).toBe(20);
 
-    const claimed = move(
-      state,
-      { kind: 'foundation', index: 0 },
-      0,
-      { kind: 'foundation', index: 2 },
-      7000,
-    );
+    const claimed = move(state, { kind: 'foundation', index: 0 }, 0, {
+      kind: 'foundation',
+      index: 2,
+    });
 
     expect(claimed.foundations[0]).toEqual(pile(null));
     expect(claimed.foundations[2]).toEqual(pile('hearts', [card('hearts', 1)]));
@@ -746,13 +714,10 @@ describe('move', () => {
       tableau: [[card('hearts', 3)], [], [], [], [], [], []],
       score: 10,
     });
-    const next = move(
-      state,
-      { kind: 'foundation', index: 0 },
-      1,
-      { kind: 'tableau', index: 0 },
-      5000,
-    );
+    const next = move(state, { kind: 'foundation', index: 0 }, 1, {
+      kind: 'tableau',
+      index: 0,
+    });
 
     expect(next.score).toBe(0);
   });
@@ -761,29 +726,23 @@ describe('move', () => {
     const state = createTestState({
       tableau: [[card('hearts', 8)], [], [], [], [], [], []],
     });
-    const next = move(
-      state,
-      { kind: 'tableau', index: 0 },
-      0,
-      { kind: 'tableau', index: 1 },
-      1000,
-    );
+    const next = move(state, { kind: 'tableau', index: 0 }, 0, {
+      kind: 'tableau',
+      index: 1,
+    });
 
     expect(next).toBe(state);
   });
 
   it('wins the game and records lifetime stats', () => {
     const state = nearWinState();
-    const next = move(
-      state,
-      { kind: 'tableau', index: 0 },
-      0,
-      { kind: 'foundation', index: 3 },
-      11000,
-    );
+    const next = move(state, { kind: 'tableau', index: 0 }, 0, {
+      kind: 'foundation',
+      index: 3,
+    });
 
     expect(next.status).toBe('won');
-    expect(next.finishedAt).toBe(11000);
+    expect(next.elapsedSeconds).toBe(10);
     expect(next.foundations[3].cards).toHaveLength(13);
     expect(next.stats).toEqual({
       gamesWon: 1,
@@ -800,15 +759,12 @@ describe('move', () => {
         bestTimeSeconds: 5,
         fewestMoves: 30,
       },
-      1000,
+      10,
     );
-    const next = move(
-      state,
-      { kind: 'tableau', index: 0 },
-      0,
-      { kind: 'foundation', index: 3 },
-      11000,
-    );
+    const next = move(state, { kind: 'tableau', index: 0 }, 0, {
+      kind: 'foundation',
+      index: 3,
+    });
 
     expect(next.stats).toEqual({
       gamesWon: 3,
@@ -824,15 +780,12 @@ describe('move', () => {
         bestTimeSeconds: 100,
         fewestMoves: 5,
       },
-      1000,
+      10,
     );
-    const fasterNext = move(
-      faster,
-      { kind: 'tableau', index: 0 },
-      0,
-      { kind: 'foundation', index: 3 },
-      11000,
-    );
+    const fasterNext = move(faster, { kind: 'tableau', index: 0 }, 0, {
+      kind: 'foundation',
+      index: 3,
+    });
     expect(fasterNext.stats).toEqual({
       gamesWon: 2,
       bestTimeSeconds: 10,
@@ -845,15 +798,12 @@ describe('move', () => {
         bestTimeSeconds: 20,
         fewestMoves: 5,
       },
-      20000,
+      -5,
     );
-    const oddNext = move(
-      oddClock,
-      { kind: 'tableau', index: 0 },
-      0,
-      { kind: 'foundation', index: 3 },
-      11000,
-    );
+    const oddNext = move(oddClock, { kind: 'tableau', index: 0 }, 0, {
+      kind: 'foundation',
+      index: 3,
+    });
     expect(oddNext.stats).toEqual({
       gamesWon: 2,
       bestTimeSeconds: 0,
@@ -871,7 +821,7 @@ describe('draw', () => {
       card('hearts', 4, false),
     ];
     const state = createTestState({ stock });
-    const next = draw(state, 1000);
+    const next = draw(state);
 
     expect(next.stock).toEqual([card('hearts', 1, false)]);
     expect(next.waste).toEqual([
@@ -880,7 +830,7 @@ describe('draw', () => {
       card('hearts', 2),
     ]);
     expect(next.moves).toBe(1);
-    expect(next.startedAt).toBe(1000);
+    expect(next.elapsedSeconds).toBe(0);
     expect(next.history).toHaveLength(1);
   });
 
@@ -888,20 +838,20 @@ describe('draw', () => {
     const state = createTestState({
       drawCount: 1,
       stock: [card('spades', 2, false), card('spades', 3, false)],
-      startedAt: 500,
+      elapsedSeconds: 5,
     });
-    const next = draw(state, 1000);
+    const next = draw(state);
 
     expect(next.stock).toEqual([card('spades', 2, false)]);
     expect(next.waste).toEqual([card('spades', 3)]);
-    expect(next.startedAt).toBe(500);
+    expect(next.elapsedSeconds).toBe(5);
   });
 
   it('draws fewer than three cards when the stock is short', () => {
     const state = createTestState({
       stock: [card('clubs', 2, false), card('clubs', 3, false)],
     });
-    const next = draw(state, 1000);
+    const next = draw(state);
 
     expect(next.stock).toEqual([]);
     expect(next.waste).toEqual([card('clubs', 3), card('clubs', 2)]);
@@ -912,7 +862,7 @@ describe('draw', () => {
       waste: [card('clubs', 2), card('clubs', 3), card('clubs', 4)],
       score: 150,
     });
-    const next = draw(state, 2000);
+    const next = draw(state);
 
     expect(next.stock).toEqual([
       card('clubs', 4, false),
@@ -922,7 +872,6 @@ describe('draw', () => {
     expect(next.waste).toEqual([]);
     expect(next.score).toBe(50);
     expect(next.moves).toBe(1);
-    expect(next.startedAt).toBe(2000);
     expect(next.history).toHaveLength(1);
   });
 
@@ -931,14 +880,14 @@ describe('draw', () => {
       waste: [card('clubs', 2)],
       score: 40,
     });
-    const next = draw(state, 1000);
+    const next = draw(state);
 
     expect(next.score).toBe(0);
   });
 
   it('does nothing when stock and waste are empty', () => {
     const state = createTestState();
-    expect(draw(state, 1000)).toBe(state);
+    expect(draw(state)).toBe(state);
   });
 });
 
@@ -953,7 +902,7 @@ describe('undo', () => {
       drawCount: 1,
       stock: [card('hearts', 2, false), card('hearts', 3, false)],
     });
-    const drawn = draw(state, 1000);
+    const drawn = draw(state);
     const restored = undo(drawn);
 
     expect(restored).toEqual(state);
@@ -963,17 +912,14 @@ describe('undo', () => {
 
   it('rolls back a win and its stats', () => {
     const state = nearWinState();
-    const won = move(
-      state,
-      { kind: 'tableau', index: 0 },
-      0,
-      { kind: 'foundation', index: 3 },
-      11000,
-    );
+    const won = move(state, { kind: 'tableau', index: 0 }, 0, {
+      kind: 'foundation',
+      index: 3,
+    });
     const restored = undo(won);
 
     expect(restored.status).toBe('playing');
-    expect(restored.finishedAt).toBeNull();
+    expect(restored.elapsedSeconds).toBe(state.elapsedSeconds);
     expect(restored.stats).toEqual(state.stats);
     expect(restored.history).toHaveLength(0);
     expect(restored.foundations[3].cards).toHaveLength(12);
@@ -983,13 +929,10 @@ describe('undo', () => {
     const state = createTestState({
       tableau: [[card('hearts', 1)], [], [], [], [], [], []],
     });
-    const next = move(
-      state,
-      { kind: 'tableau', index: 0 },
-      0,
-      { kind: 'foundation', index: 1 },
-      1000,
-    );
+    const next = move(state, { kind: 'tableau', index: 0 }, 0, {
+      kind: 'foundation',
+      index: 1,
+    });
 
     expect(next.foundations[1]).toEqual(pile('hearts', [card('hearts', 1)]));
 
@@ -1009,7 +952,7 @@ describe('auto finish', () => {
         pile('hearts', fullSuit('hearts')),
         pile('spades', fullSuit('spades').slice(0, 12)),
       ],
-      startedAt: 1000,
+      elapsedSeconds: 10,
     });
   }
 
@@ -1025,12 +968,12 @@ describe('auto finish', () => {
     ]);
     expect(canAutoFinish(state)).toBe(true);
 
-    const finished = autoFinish(state, getAutoFinishMoves(state) ?? [], 11_000);
+    const finished = autoFinish(state, getAutoFinishMoves(state) ?? []);
 
     expect(finished.status).toBe('won');
     expect(finished.moves).toBe(1);
     expect(finished.score).toBe(10);
-    expect(finished.finishedAt).toBe(11_000);
+    expect(finished.elapsedSeconds).toBe(10);
     expect(finished.history).toHaveLength(1);
     expect(finished.stats).toEqual({
       gamesWon: 1,
@@ -1057,7 +1000,7 @@ describe('auto finish', () => {
         [],
       ],
       waste: [card('hearts', 3)],
-      startedAt: 1000,
+      elapsedSeconds: 10,
     });
     const moves = getAutoFinishMoves(state);
 
@@ -1073,7 +1016,7 @@ describe('auto finish', () => {
       destination: { kind: 'foundation', index: 2 },
     });
 
-    const finished = autoFinish(state, moves ?? [], 11_000);
+    const finished = autoFinish(state, moves ?? []);
 
     expect(finished.status).toBe('won');
     expect(finished.moves).toBe(12);
@@ -1099,13 +1042,13 @@ describe('auto finish', () => {
         [],
         [],
       ],
-      startedAt: 1000,
+      elapsedSeconds: 4,
     });
     const moves = getAutoFinishMoves(state);
 
     expect(moves).toHaveLength(2);
 
-    const finished = autoFinish(state, moves ?? [], 5000);
+    const finished = autoFinish(state, moves ?? []);
 
     expect(finished.status).toBe('won');
     expect(finished.moves).toBe(2);
@@ -1152,11 +1095,10 @@ describe('auto finish', () => {
       destination: { kind: 'foundation', index: 3 },
     };
 
-    const finished = autoFinish(
-      state,
-      [invalid, ...(getAutoFinishMoves(state) ?? [])],
-      11_000,
-    );
+    const finished = autoFinish(state, [
+      invalid,
+      ...(getAutoFinishMoves(state) ?? []),
+    ]);
 
     expect(finished.status).toBe('won');
     expect(finished.moves).toBe(1);
@@ -1179,7 +1121,7 @@ describe('gameReducer', () => {
       stock: [card('hearts', 2, false)],
       tableau: [[card('spades', 1)], [], [], [], [], [], []],
     });
-    const drawn = gameReducer(state, { type: 'draw', now: 1000 });
+    const drawn = gameReducer(state, { type: 'draw' });
     expect(drawn.waste).toEqual([card('hearts', 2)]);
 
     const moved = gameReducer(drawn, {
@@ -1187,7 +1129,6 @@ describe('gameReducer', () => {
       source: { kind: 'tableau', index: 0 },
       cardIndex: 0,
       destination: { kind: 'foundation', index: 0 },
-      now: 2000,
     });
     expect(moved.foundations[0]).toEqual(pile('spades', [card('spades', 1)]));
     expect(moved.moves).toBe(2);
@@ -1210,7 +1151,6 @@ describe('gameReducer', () => {
     const finished = gameReducer(state, {
       type: 'auto-finish',
       moves,
-      now: 5000,
     });
 
     expect(finished.status).toBe('won');
@@ -1228,11 +1168,25 @@ describe('gameReducer', () => {
       source: { kind: 'tableau', index: 0 },
       cardIndex: 0,
       destination: { kind: 'foundation', index: 0 },
-      now: 1000,
       recordHistory: false,
     });
 
     expect(moved.foundations[0]).toEqual(pile('spades', [card('spades', 1)]));
     expect(moved.history).toEqual([]);
+  });
+
+  it('ticks elapsed time while playing', () => {
+    const state = createTestState({ elapsedSeconds: 5 });
+
+    expect(gameReducer(state, { type: 'tick' })).toEqual({
+      ...state,
+      elapsedSeconds: 6,
+    });
+  });
+
+  it('ignores ticks after the game is won', () => {
+    const state = createTestState({ status: 'won', elapsedSeconds: 5 });
+
+    expect(gameReducer(state, { type: 'tick' })).toBe(state);
   });
 });

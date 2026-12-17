@@ -23,16 +23,16 @@ const DEFAULT_STATS: LifetimeStats = {
 
 export type GameAction =
   | { type: 'new-game'; state: GameState }
-  | { type: 'draw'; now: number }
+  | { type: 'draw' }
   | {
       type: 'move';
       source: PlayablePileRef;
       cardIndex: number;
       destination: Destination;
-      now: number;
       recordHistory?: boolean;
     }
-  | { type: 'auto-finish'; moves: AutoFinishMove[]; now: number }
+  | { type: 'auto-finish'; moves: AutoFinishMove[] }
+  | { type: 'tick' }
   | { type: 'undo' };
 
 function createFoundations(): Foundations {
@@ -70,9 +70,8 @@ export function createGame(
     tableau,
     score: 0,
     moves: 0,
+    elapsedSeconds: 0,
     status: 'playing',
-    startedAt: null,
-    finishedAt: null,
     stats,
     history: [],
   };
@@ -303,7 +302,6 @@ export function getAutoFinishMoves(state: GameState): AutoFinishMove[] | null {
       next.source,
       next.cardIndex,
       next.destination,
-      0,
       false,
     );
     moves.push(next);
@@ -319,7 +317,6 @@ export function canAutoFinish(state: GameState): boolean {
 export function autoFinish(
   state: GameState,
   moves: AutoFinishMove[],
-  now: number,
 ): GameState {
   let current = state;
   let recordedHistory = false;
@@ -330,7 +327,6 @@ export function autoFinish(
       autoMove.source,
       autoMove.cardIndex,
       autoMove.destination,
-      now,
       !recordedHistory,
     );
 
@@ -351,30 +347,25 @@ function createSnapshot(state: GameState): GameSnapshot {
     tableau: state.tableau,
     score: state.score,
     moves: state.moves,
+    elapsedSeconds: state.elapsedSeconds,
     status: state.status,
-    startedAt: state.startedAt,
-    finishedAt: state.finishedAt,
     stats: state.stats,
   };
 }
 
 function recordWin(
   stats: LifetimeStats,
-  startedAt: number,
-  finishedAt: number,
+  elapsedSeconds: number,
   moves: number,
 ): LifetimeStats {
-  const elapsedSeconds = Math.max(
-    0,
-    Math.floor((finishedAt - startedAt) / 1000),
-  );
+  const winSeconds = Math.max(0, Math.floor(elapsedSeconds));
 
   return {
     gamesWon: stats.gamesWon + 1,
     bestTimeSeconds:
       stats.bestTimeSeconds === null
-        ? elapsedSeconds
-        : Math.min(stats.bestTimeSeconds, elapsedSeconds),
+        ? winSeconds
+        : Math.min(stats.bestTimeSeconds, winSeconds),
     fewestMoves:
       stats.fewestMoves === null ? moves : Math.min(stats.fewestMoves, moves),
   };
@@ -400,7 +391,6 @@ export function move(
   source: PlayablePileRef,
   cardIndex: number,
   destination: Destination,
-  now: number,
   recordHistory = true,
 ): GameState {
   const cards = getPickUpCards(state, source, cardIndex);
@@ -409,7 +399,6 @@ export function move(
     return state;
   }
 
-  const startedAt = state.startedAt ?? now;
   const movedCards = cards.map((card) => ({ ...card, faceUp: true }));
   let waste = state.waste;
   let foundations = state.foundations;
@@ -475,13 +464,11 @@ export function move(
   const scoreDelta = getScoreDelta(source, destination);
 
   let status: GameStatus = state.status;
-  let finishedAt = state.finishedAt;
   let stats = state.stats;
 
   if (destination.kind === 'foundation' && isWon(foundations)) {
     status = 'won';
-    finishedAt = now;
-    stats = recordWin(state.stats, startedAt, now, state.moves + 1);
+    stats = recordWin(state.stats, state.elapsedSeconds, state.moves + 1);
   }
 
   return {
@@ -492,8 +479,6 @@ export function move(
     score: Math.max(0, state.score + scoreDelta + flipBonus),
     moves: state.moves + 1,
     status,
-    startedAt,
-    finishedAt,
     stats,
     history: recordHistory
       ? [...state.history, createSnapshot(state)]
@@ -501,9 +486,7 @@ export function move(
   };
 }
 
-export function draw(state: GameState, now: number): GameState {
-  const startedAt = state.startedAt ?? now;
-
+export function draw(state: GameState): GameState {
   if (state.stock.length > 0) {
     const drawCount = Math.min(state.drawCount, state.stock.length);
     const drawnCards = state.stock
@@ -516,7 +499,6 @@ export function draw(state: GameState, now: number): GameState {
       stock: state.stock.slice(0, -drawCount),
       waste: [...state.waste, ...drawnCards],
       moves: state.moves + 1,
-      startedAt,
       history: [...state.history, createSnapshot(state)],
     };
   }
@@ -532,7 +514,6 @@ export function draw(state: GameState, now: number): GameState {
       waste: [],
       score: Math.max(0, state.score - 100),
       moves: state.moves + 1,
-      startedAt,
       history: [...state.history, createSnapshot(state)],
     };
   }
@@ -559,18 +540,21 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'new-game':
       return action.state;
     case 'draw':
-      return draw(state, action.now);
+      return draw(state);
     case 'move':
       return move(
         state,
         action.source,
         action.cardIndex,
         action.destination,
-        action.now,
         action.recordHistory,
       );
     case 'auto-finish':
-      return autoFinish(state, action.moves, action.now);
+      return autoFinish(state, action.moves);
+    case 'tick':
+      return state.status === 'playing'
+        ? { ...state, elapsedSeconds: state.elapsedSeconds + 1 }
+        : state;
     case 'undo':
       return undo(state);
   }

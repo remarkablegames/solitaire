@@ -115,8 +115,7 @@ describe('game persistence', () => {
         fewestMoves: 100,
       }),
       status: 'won',
-      startedAt: 1000,
-      finishedAt: 61_000,
+      elapsedSeconds: 60,
     };
     localStorage.setItem(STORAGE_KEY, storedGame(wonState));
 
@@ -212,12 +211,8 @@ describe('game persistence', () => {
       patch: (state) => withState(state, { status: 'paused' }),
     },
     {
-      label: 'a non-numeric start time',
-      patch: (state) => withState(state, { startedAt: '1000' }),
-    },
-    {
-      label: 'a non-numeric finish time',
-      patch: (state) => withState(state, { finishedAt: '2000' }),
+      label: 'a non-numeric elapsed time',
+      patch: (state) => withState(state, { elapsedSeconds: '60' }),
     },
     {
       label: 'null stats',
@@ -280,9 +275,8 @@ describe('game persistence', () => {
               tableau: [[], [], [], [], [], [], []],
               score: 0,
               moves: 0,
+              elapsedSeconds: 0,
               status: 'playing',
-              startedAt: null,
-              finishedAt: null,
               stats: {
                 gamesWon: 0,
                 bestTimeSeconds: null,
@@ -352,7 +346,7 @@ function createFinishableState(): GameState {
       [],
       [],
     ],
-    startedAt: 1000,
+    elapsedSeconds: 9,
   };
 }
 
@@ -453,7 +447,7 @@ describe('auto finish', () => {
     expect(result.current.state.moves).toBe(3);
     expect(result.current.state.score).toBe(30);
     expect(result.current.state.history).toHaveLength(1);
-    expect(result.current.state.finishedAt).toBe(10_000);
+    expect(result.current.state.elapsedSeconds).toBe(9);
 
     act(() => {
       vi.advanceTimersByTime(1000);
@@ -690,8 +684,7 @@ describe('useSolitaire', () => {
   it('loads a saved game and persists changes', () => {
     const saved: GameState = {
       ...createMoveState(),
-      startedAt: 1000,
-      finishedAt: 61_000,
+      elapsedSeconds: 60,
     };
     localStorage.setItem(STORAGE_KEY, storedGame(saved));
     const { result } = renderHook(() => useSolitaire());
@@ -757,5 +750,113 @@ describe('useSolitaire', () => {
       [1, 2, 3, 4, 5, 6, 7],
     );
     expect(result.current.state.stats).toEqual(saved.stats);
+  });
+});
+
+describe('game timer', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+    vi.setSystemTime(10_000);
+    vi.restoreAllMocks();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    Object.defineProperty(document, 'visibilityState', {
+      value: 'visible',
+      configurable: true,
+    });
+  });
+
+  it('persists elapsed time and does not count time while closed', () => {
+    const saved: GameState = {
+      ...createMoveState(),
+      moves: 4,
+      elapsedSeconds: 42,
+    };
+    localStorage.setItem(STORAGE_KEY, storedGame(saved));
+
+    const first = renderHook(() => useSolitaire());
+
+    expect(first.result.current.elapsedSeconds).toBe(42);
+
+    act(() => {
+      vi.advanceTimersByTime(2500);
+    });
+
+    expect(first.result.current.elapsedSeconds).toBe(44);
+
+    first.unmount();
+
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+
+    const second = renderHook(() => useSolitaire());
+
+    expect(second.result.current.elapsedSeconds).toBe(44);
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(second.result.current.elapsedSeconds).toBe(45);
+  });
+
+  it('does not start the timer before the first move', () => {
+    const { result } = renderHook(() => useSolitaire());
+
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+
+    expect(result.current.elapsedSeconds).toBe(0);
+
+    act(() => {
+      result.current.draw();
+    });
+
+    expect(result.current.elapsedSeconds).toBe(0);
+
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+
+    expect(result.current.elapsedSeconds).toBe(3);
+  });
+
+  it('pauses the timer while the page is hidden', () => {
+    const saved: GameState = {
+      ...createMoveState(),
+      moves: 1,
+      elapsedSeconds: 10,
+    };
+    localStorage.setItem(STORAGE_KEY, storedGame(saved));
+    const { result } = renderHook(() => useSolitaire());
+
+    Object.defineProperty(document, 'visibilityState', {
+      value: 'hidden',
+      configurable: true,
+    });
+
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      vi.advanceTimersByTime(5000);
+    });
+
+    expect(result.current.elapsedSeconds).toBe(10);
+
+    Object.defineProperty(document, 'visibilityState', {
+      value: 'visible',
+      configurable: true,
+    });
+
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      vi.advanceTimersByTime(2000);
+    });
+
+    expect(result.current.elapsedSeconds).toBe(12);
   });
 });

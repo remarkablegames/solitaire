@@ -20,7 +20,7 @@ import {
   runViewTransition,
 } from 'src/utils';
 
-import { useElapsedSeconds } from './useElapsedSeconds';
+import { useGameTimer } from './useGameTimer';
 
 export const STORAGE_KEY = 'org.remarkablegames.solitaire';
 
@@ -99,9 +99,8 @@ function isSnapshotBase(value: Record<string, unknown>): boolean {
     value.tableau.length === 7 &&
     typeof value.score === 'number' &&
     typeof value.moves === 'number' &&
+    typeof value.elapsedSeconds === 'number' &&
     (value.status === 'playing' || value.status === 'won') &&
-    isNullableNumber(value.startedAt) &&
-    isNullableNumber(value.finishedAt) &&
     isStats(value.stats)
   );
 }
@@ -168,17 +167,16 @@ export function saveGame(state: GameState): void {
 export function useSolitaire(): SolitaireController {
   const [state, dispatch] = useReducer(gameReducer, undefined, loadGame);
   const [isAutoFinishing, setIsAutoFinishing] = useState(false);
-  const [autoFinishStartedAt, setAutoFinishStartedAt] = useState<number | null>(
-    null,
-  );
   const timersRef = useRef<number[]>([]);
   const transitionRef = useRef<ViewTransition | null>(null);
   const autoFinishingRef = useRef(false);
 
-  const elapsedSeconds = useElapsedSeconds(
-    state.startedAt,
-    isAutoFinishing ? autoFinishStartedAt : state.finishedAt,
+  useGameTimer(
+    state.status === 'playing' && state.moves > 0 && !isAutoFinishing,
+    dispatch,
   );
+
+  const elapsedSeconds = state.elapsedSeconds;
 
   useEffect(() => {
     saveGame(state);
@@ -206,7 +204,6 @@ export function useSolitaire(): SolitaireController {
   function cancelAutoFinish() {
     stopAutoFinish();
     setIsAutoFinishing(false);
-    setAutoFinishStartedAt(null);
   }
 
   function autoFinish() {
@@ -220,16 +217,13 @@ export function useSolitaire(): SolitaireController {
       return;
     }
 
-    const now = Date.now();
-
     if (prefersReducedMotion()) {
-      dispatch({ type: 'auto-finish', moves, now });
+      dispatch({ type: 'auto-finish', moves });
       return;
     }
 
     autoFinishingRef.current = true;
     setIsAutoFinishing(true);
-    setAutoFinishStartedAt(now);
 
     moves.forEach((autoMove, index) => {
       const timer = window.setTimeout(() => {
@@ -240,7 +234,6 @@ export function useSolitaire(): SolitaireController {
             source: autoMove.source,
             cardIndex: autoMove.cardIndex,
             destination: autoMove.destination,
-            now,
             recordHistory: index === 0,
           });
         });
@@ -261,7 +254,6 @@ export function useSolitaire(): SolitaireController {
           const winTimer = window.setTimeout(() => {
             autoFinishingRef.current = false;
             setIsAutoFinishing(false);
-            setAutoFinishStartedAt(null);
             timersRef.current = [];
           }, AUTO_FINISH_WIN_DELAY_MS);
 
@@ -290,7 +282,7 @@ export function useSolitaire(): SolitaireController {
         return;
       }
 
-      dispatch({ type: 'draw', now: Date.now() });
+      dispatch({ type: 'draw' });
     },
     move(source, cardIndex, destination) {
       if (autoFinishingRef.current) {
@@ -302,7 +294,6 @@ export function useSolitaire(): SolitaireController {
         source,
         cardIndex,
         destination,
-        now: Date.now(),
       });
     },
     undo() {

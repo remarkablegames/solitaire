@@ -67,9 +67,8 @@ function makeState(overrides: Partial<GameState> = {}): GameState {
     tableau: [[], [], [], [], [], [], []],
     score: 0,
     moves: 0,
+    elapsedSeconds: 0,
     status: 'playing',
-    startedAt: null,
-    finishedAt: null,
     stats: {
       gamesWon: 0,
       bestTimeSeconds: null,
@@ -691,8 +690,7 @@ describe('Solitaire', () => {
         pile('spades', fullSuit('spades')),
       ],
       status: 'won',
-      startedAt: 1000,
-      finishedAt: 65_000,
+      elapsedSeconds: 65,
       moves: 50,
       score: 500,
       stats: {

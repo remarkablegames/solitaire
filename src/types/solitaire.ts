@@ -60,9 +60,8 @@ export interface GameSnapshot {
   tableau: Card[][];
   score: number;
   moves: number;
+  elapsedSeconds: number;
   status: GameStatus;
-  startedAt: number | null;
-  finishedAt: number | null;
   stats: LifetimeStats;
 }
 

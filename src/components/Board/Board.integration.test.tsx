@@ -37,9 +37,8 @@ function makeState(): GameState {
     tableau: [[card('spades', 6)], [card('hearts', 7)], [], [], [], [], []],
     score: 0,
     moves: 0,
+    elapsedSeconds: 0,
     status: 'playing',
-    startedAt: null,
-    finishedAt: null,
     stats: {
       gamesWon: 0,
       bestTimeSeconds: null,

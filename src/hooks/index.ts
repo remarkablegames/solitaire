@@ -1,2 +1,2 @@
-export * from './useElapsedSeconds';
+export * from './useGameTimer';
 export * from './useSolitaire';
