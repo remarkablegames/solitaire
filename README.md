@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/logo.svg" width="100" alt="Solitaire">
+  <img src="public/cover.jpeg" width="500" alt="Solitaire">
 </p>
 
 # Solitaire
