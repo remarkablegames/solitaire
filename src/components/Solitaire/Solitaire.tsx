@@ -267,7 +267,7 @@ export function Solitaire() {
         </div>
       </div>
 
-      {showWinDialog ? (
+      {showWinDialog && (
         <WinDialog
           elapsedSeconds={elapsedSeconds}
           moves={state.moves}
@@ -280,7 +280,7 @@ export function Solitaire() {
           score={state.score}
           stats={state.stats}
         />
-      ) : null}
+      )}
 
       <p aria-live="polite" className="sr-only" role="status">
         {announcement}
