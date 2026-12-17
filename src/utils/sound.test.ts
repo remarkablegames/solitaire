@@ -77,12 +77,12 @@ describe('playHoverSound', () => {
 
     expect(playMocks[0]).toHaveBeenCalledTimes(1);
 
-    dateNow.mockReturnValue(1100);
+    dateNow.mockReturnValue(1030);
     playHoverSound();
 
     expect(playMocks[0]).toHaveBeenCalledTimes(1);
 
-    dateNow.mockReturnValue(1200);
+    dateNow.mockReturnValue(1080);
     playHoverSound();
 
     expect(playMocks[0]).toHaveBeenCalledTimes(2);
