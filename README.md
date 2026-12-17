@@ -22,6 +22,8 @@ Or download for desktop:
 - [macOS](https://github.com/remarkablegames/solitaire/releases/latest/download/macos.zip)
 - [Linux](https://github.com/remarkablegames/solitaire/releases/latest/download/linux.zip)
 
+Watch the [YouTube video](https://youtu.be/9uI5fGe-4bg).
+
 ## How to Play
 
 - **Move cards**: click or tap a card to select it, then click or tap a destination pile. You can also drag and drop cards, or drag a face-up run from the tableau.
