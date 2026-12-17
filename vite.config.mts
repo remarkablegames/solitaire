@@ -15,6 +15,14 @@ export default defineConfig({
               name: 'react',
               test: /node_modules\/(react|react-dom)\//,
             },
+            {
+              name: 'dnd-kit',
+              test: /node_modules\/@dnd-kit\//,
+            },
+            {
+              name: 'howler',
+              test: /node_modules\/howler\//,
+            },
           ],
         },
       },
